@@ -1,0 +1,23 @@
+{
+  "name": "Ray Mirror",
+  "short_name": "Ray Mirror",
+  "description": "A quiet architectural optical puzzle. Rotate 45° mirrors to guide soft warm light to its receivers.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2efe9",
+  "theme_color": "#f2efe9",
+  "icons": [
+    {
+      "src": "./icons/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

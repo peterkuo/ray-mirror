@@ -1,0 +1,3326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f2efe9">
+  <meta name="description" content="Ray Mirror — a quiet architectural optical puzzle. Rotate 45° mirrors to guide soft warm light to its receivers. Daily 3 &amp; Endless, offline-ready.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ray Mirror">
+  <meta property="og:description" content="Rotate 45° mirrors to guide soft warm light to its receivers. Daily 3 &amp; Endless, silent and offline-ready.">
+  <meta property="og:url" content="https://peterkuo.github.io/ray-mirror/">
+  <meta property="og:image" content="https://peterkuo.github.io/ray-mirror/icons/app-512.png">
+  <title>Ray Mirror</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f2efe9;
+  --surface: #fbf9f5;
+  --ink: #2c2b28;
+  --muted: #666159;
+  --accent: #8a5b21;
+  --accent-soft: #eadec9;
+  --line: #d9d3c7;
+  --chip-bg: #e7e2d8;
+  --tray: #2d2c28;
+  --tray-rim: #bfb7a8;
+  --cell: #36342f;
+  --cell-hover: #3f3d37;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 24px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", "PingFang TC", "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(24px, 4svh, 52px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 12px; }
+}
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(14px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: var(--bg);
+}
+
+main {
+  width: min(100%, 36rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.8svh, 16px);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.brand strong {
+  font-size: 1.06rem;
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+header small {
+  font-size: 0.72rem;
+  line-height: 1.25;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+  white-space: nowrap;
+}
+.byline {
+  color: var(--muted);
+  opacity: 0.85;
+}
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--chip-bg);
+  color: var(--ink);
+  padding: 6px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, opacity 140ms ease, transform 90ms ease;
+}
+button:hover:not(:disabled), select:hover { background: #ddd7cb; }
+button:active:not(:disabled) { transform: scale(0.97); }
+button:disabled { opacity: 0.42; cursor: default; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: 8.8rem;
+  font-size: 0.86rem;
+  white-space: nowrap;
+  padding-inline: 8px;
+}
+#help {
+  width: var(--tap-min);
+  font-weight: 600;
+  font-size: 1.02rem;
+  padding: 0;
+}
+
+/* Mode strip */
+.mode-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: var(--tap-min);
+}
+.segmented {
+  display: inline-flex;
+  background: var(--chip-bg);
+  padding: 3px;
+  border-radius: 11px;
+  gap: 2px;
+  min-width: 0;
+}
+.segmented button {
+  min-height: 38px;
+  min-width: 68px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.segmented button[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(44, 43, 40, 0.1);
+}
+
+.stage-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.daily-dots {
+  display: flex;
+  gap: 5px;
+}
+.daily-dots[hidden], .stage-label[hidden] { display: none; }
+.daily-dots button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--chip-bg);
+  color: var(--muted);
+  border-radius: 10px;
+  position: relative;
+}
+.daily-dots button[aria-current="true"] {
+  box-shadow: inset 0 0 0 2px var(--ink);
+  color: var(--ink);
+  background: var(--surface);
+}
+.daily-dots button[data-solved="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding-bottom: 6px;
+}
+.daily-dots button[data-solved="true"]::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.stage-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 4.6rem;
+  text-align: center;
+}
+
+/* Error rescue banner */
+.error-banner {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+.error-banner[hidden] { display: none; }
+.error-actions { display: flex; gap: 6px; }
+.error-actions button { min-height: 36px; font-size: 0.85rem; }
+
+/* Architectural Light-Table Board */
+.board-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.board {
+  position: relative;
+  width: min(100%, 34rem, 56svh);
+  aspect-ratio: 1 / 1;
+  background: var(--tray);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.34),
+    0 1px 0 rgba(255, 255, 255, 0.7),
+    0 10px 26px rgba(44, 43, 40, 0.14);
+  overflow: hidden;
+  transition: box-shadow 360ms ease;
+}
+.board[data-solved="true"] {
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.25),
+    0 0 0 2px #c89d58,
+    0 12px 28px rgba(181, 127, 61, 0.2);
+}
+
+.board-layer {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+}
+.board-under { z-index: 1; display: block; }
+.mirror-layer {
+  z-index: 2;
+  display: grid;
+}
+.board-over {
+  z-index: 3;
+  display: block;
+  pointer-events: none;
+}
+
+/* Interactive mirror cell button (≥ 44px touch target) */
+.cell-slot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.cell-mirror {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  position: relative;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cell-mirror:hover:not(:disabled) { background: rgba(255, 250, 240, 0.055); }
+.cell-mirror:active:not(:disabled) { transform: scale(0.95); }
+.cell-mirror:focus-visible {
+  outline: 2.5px solid #f0bc62;
+  outline-offset: -3px;
+  background: rgba(240, 188, 98, 0.08);
+}
+
+.mirror-blade {
+  width: 74%;
+  height: 12%;
+  min-height: 5px;
+  max-height: 9px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #f3e4c3 0%, #cfb07d 52%, #8e795c 100%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 244, 214, 0.35);
+  transform-origin: center center;
+  transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+  position: relative;
+}
+.mirror-blade::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #2d2c28;
+  box-shadow: 0 0 0 1px rgba(255, 240, 200, 0.55);
+}
+.cell-mirror[data-state="0"] .mirror-blade { transform: rotate(-45deg); }
+.cell-mirror[data-state="1"] .mirror-blade { transform: rotate(45deg); }
+.cell-mirror[data-hit="true"] .mirror-blade {
+  box-shadow: 0 0 10px rgba(240, 188, 98, 0.48), 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.cell-mirror[data-hint="true"] {
+  background: rgba(240, 188, 98, 0.14);
+  box-shadow: inset 0 0 0 2px rgba(240, 188, 98, 0.9);
+  animation: hintPulse 1.4s ease-in-out infinite;
+}
+@keyframes hintPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px rgba(240, 188, 98, 0.9); }
+  50% { box-shadow: inset 0 0 0 2px rgba(240, 188, 98, 0.3); }
+}
+
+/* Status & metrics row (reserved height to eliminate vertical shift!) */
+.status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 2px;
+}
+.metrics {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.metric-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-inline-end: 2px;
+}
+.metric output {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 2ch;
+  display: inline-block;
+}
+.par-label {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.metric-sep { color: var(--line); }
+
+.status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.status-text {
+  font-size: 0.86rem;
+  color: var(--accent);
+  font-weight: 500;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--accent);
+  color: #fffdf9;
+  font-weight: 500;
+  font-size: 0.9rem;
+  padding: 6px 14px;
+  min-height: 40px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.next-btn:hover:not(:disabled) { background: #734b19; }
+.next-btn[hidden] { display: none; }
+
+/* Action bar */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.controls button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 54px;
+  padding: 6px 4px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.controls button:hover:not(:disabled) {
+  background: #ece7dc;
+}
+.controls svg { flex-shrink: 0; opacity: 0.86; }
+
+/* Manual share fallback */
+.share-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+}
+.share-box[hidden] { display: none; }
+.share-box-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.share-box input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.84rem;
+}
+#shareClose {
+  width: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+/* Fixed non-shifting Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+  transform: translateX(-50%) translateY(8px);
+  background: #2c2b28;
+  color: #f7f4ee;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease, transform 180ms ease;
+  z-index: 40;
+  max-width: min(90vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Help dialog */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 28rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 20px 50px rgba(24, 23, 20, 0.26);
+}
+dialog::backdrop { background: rgba(34, 33, 29, 0.42); }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+h2 { margin: 0; font-size: 1.15rem; }
+h3 { margin: 1rem 0 0.25rem; font-size: 0.96rem; }
+p { margin: 0.25rem 0 0.65rem; font-size: 0.92rem; line-height: 1.55; }
+.keys-note { color: var(--muted); font-size: 0.85rem; }
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  background: var(--chip-bg);
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  font-size: 0.88rem;
+}
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+}
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  text-decoration: none;
+}
+.footer-links a:hover { text-decoration: underline; }
+summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--chip-bg);
+  overflow-wrap: anywhere;
+  margin-top: 0.5rem;
+}
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+/* Release chooser */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+.current-version { font-weight: 600; font-size: 0.9rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit; background: var(--chip-bg); text-decoration: none;
+  padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px; text-align: center;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+/* Landscape compact phones (e.g. 844x390) */
+@media (max-height: 520px) and (min-width: 600px) {
+  body { padding-block: 10px; }
+  main {
+    width: min(100%, 54rem);
+    display: grid;
+    grid-template-columns: auto minmax(210px, 260px);
+    grid-template-areas:
+      "header header"
+      "board mode"
+      "board status"
+      "board controls";
+    align-items: center;
+    gap: 8px 20px;
+  }
+  header { grid-area: header; }
+  .board-wrap { grid-area: board; }
+  .board { width: min(74svh, 310px); }
+  .mode-strip { grid-area: mode; flex-direction: column; align-items: stretch; }
+  .stage-bar { justify-content: space-between; }
+  .status-strip { grid-area: status; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .controls { grid-area: controls; grid-template-columns: repeat(2, 1fr); }
+  .share-box { grid-column: 1 / -1; }
+  .error-banner { grid-column: 1 / -1; }
+}
+
+@media (max-width: 390px) {
+  .brand strong { font-size: 1rem; }
+  .controls button { font-size: 0.74rem; }
+  .daily-dots button { min-width: 44px; min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <strong id="appTitle" data-text="appTitle">Ray Mirror</strong>
+        <small id="version" dir="ltr">v001 · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="mode-strip">
+      <div class="segmented" role="tablist" aria-label="Mode">
+        <button id="modeDaily" type="button" role="tab" aria-selected="true" data-text="daily">Daily</button>
+        <button id="modeEndless" type="button" role="tab" aria-selected="false" data-text="endless">Endless</button>
+      </div>
+      <div class="stage-bar">
+        <div id="dailyDots" class="daily-dots" dir="ltr">
+          <button id="daily0" type="button" aria-label="Daily 1">I</button>
+          <button id="daily1" type="button" aria-label="Daily 2">II</button>
+          <button id="daily2" type="button" aria-label="Daily 3">III</button>
+        </div>
+        <span id="stageLabel" class="stage-label" dir="ltr" hidden>Lv 01</span>
+      </div>
+    </div>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span data-text="errorNotice">Something unexpected happened. Reload or reset saved progress.</span>
+      <div class="error-actions">
+        <button id="errorReload" type="button" data-text="reloadBtn">Reload</button>
+        <button id="errorReset" type="button" data-text="resetStorageBtn">Reset data</button>
+      </div>
+    </div>
+
+    <section class="board-wrap" aria-label="Ray Mirror Board">
+      <div id="board" class="board" dir="ltr">
+        <svg id="boardUnder" class="board-layer board-under" viewBox="0 0 100 100" aria-hidden="true"></svg>
+        <div id="mirrorLayer" class="board-layer mirror-layer"></div>
+        <svg id="boardOver" class="board-layer board-over" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      </div>
+    </section>
+
+    <div class="status-strip">
+      <div class="metrics" dir="ltr">
+        <span class="metric"><span class="metric-label" data-text="lit">Lit</span> <output id="litCount">0/1</output></span>
+        <span class="metric-sep" aria-hidden="true">·</span>
+        <span class="metric"><span class="metric-label" data-text="moves">Moves</span> <output id="moveCount">00</output><span id="parLabel" class="par-label">/03</span></span>
+      </div>
+      <div class="status-right">
+        <span id="statusText" class="status-text" role="status" aria-live="polite"></span>
+        <button id="nextBtn" type="button" class="next-btn" hidden>
+          <span data-text="next">Next</span>
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="controls" aria-label="Actions">
+      <button id="undoBtn" type="button" disabled>
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4.5 3.5 8.5l4 4"/><path d="M4 8.5h7.5a4.5 4.5 0 0 1 0 9H9"/></svg>
+        <span data-text="undo">Undo</span>
+      </button>
+      <button id="hintBtn" type="button">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8.2" r="4.3"/><path d="M7.8 14.5h4.4M8.5 17h3M10 1.8v1"/></svg>
+        <span data-text="hint">Hint</span>
+      </button>
+      <button id="resetBtn" type="button" disabled>
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a6 6 0 1 1-1.76-4.24"/><path d="M16.5 3.5v3.2h-3.2"/></svg>
+        <span data-text="reset">Reset</span>
+      </button>
+      <button id="shareBtn" type="button">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V3.5M6.5 7 10 3.5 13.5 7"/><path d="M4.5 11.5v4a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5v-4"/></svg>
+        <span data-text="share">Share</span>
+      </button>
+    </nav>
+
+    <div id="shareBox" class="share-box" hidden>
+      <label for="shareInput" data-text="copyPrompt">Copy the link below to share:</label>
+      <div class="share-box-row">
+        <input id="shareInput" type="text" readonly dir="ltr">
+        <button id="shareClose" type="button" aria-label="Close">×</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <h3 data-text="guideIntroTitle">How to play</h3>
+    <p data-text="guideIntro1">Tap any 45° mirror to flip between / and \ and guide the soft beam into every matching receiver.</p>
+    <p data-text="guideIntro2">Stone pillars block light. Glass diamond prisms split a beam left and right. Dual-color stages require matching amber and teal rays.</p>
+    <p data-text="guideIntro3">Daily gives 3 new puzzles every day. Endless ramps smoothly and saves your board on this device so you can stop anytime.</p>
+    <p class="keys-note" data-text="guideKeys">Keys: Tab to focus a mirror, Enter or Space to rotate, Z undo, H hint, R reset, Esc close, ? help.</p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ray-mirror&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore more apps by TaiOne ↗</a>
+      </div>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Ray Mirror",
+    "daily": "Daily",
+    "endless": "Endless",
+    "moves": "Moves",
+    "lit": "Lit",
+    "undo": "Undo",
+    "hint": "Hint",
+    "reset": "Reset",
+    "share": "Share",
+    "next": "Next",
+    "solved": "Connected",
+    "dailyDone": "All 3 connected",
+    "copied": "Share link copied",
+    "copyPrompt": "Copy the link below to share:",
+    "hintShown": "One mirror to adjust is highlighted.",
+    "noHint": "Almost there—check the open path.",
+    "guideIntroTitle": "How to play",
+    "guideIntro1": "Tap any 45° mirror to flip between / and \\ and guide the soft beam into every matching receiver.",
+    "guideIntro2": "Stone pillars block light. Glass diamond prisms split a beam left and right. Dual-color stages require matching amber and teal rays.",
+    "guideIntro3": "Daily gives 3 new puzzles every day. Endless ramps smoothly and saves your board on this device so you can stop anytime.",
+    "guideKeys": "Keys: Tab to focus a mirror, Enter or Space to rotate, Z undo, H hint, R reset, Esc close, ? help.",
+    "moreApps": "Explore more apps by TaiOne ↗",
+    "errorNotice": "Something unexpected happened. Reload or reset saved progress.",
+    "reloadBtn": "Reload",
+    "resetStorageBtn": "Reset data",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Reset",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appTitle": "極簡光束",
+    "daily": "每日",
+    "endless": "無盡",
+    "moves": "步數",
+    "lit": "點亮",
+    "undo": "復原",
+    "hint": "提示",
+    "reset": "重來",
+    "share": "分享",
+    "next": "下一關",
+    "solved": "光束已接通",
+    "dailyDone": "今日 3 關已完成",
+    "copied": "已複製分享連結",
+    "copyPrompt": "請複製下方網址以分享：",
+    "hintShown": "已標示一面可調整的鏡片。",
+    "noHint": "已很接近，請檢查光束末端。",
+    "guideIntroTitle": "玩法說明",
+    "guideIntro1": "輕點任一 45° 斜鏡即可在 / 與 \\ 之間切換，引導柔和光束抵達所有同色接收器。",
+    "guideIntro2": "石柱會擋住光線；玻璃菱鏡會將光束向左右分束；雙色關卡需以暖光與青光各自點亮對應目標。",
+    "guideIntro3": "「每日」每天提供 3 道固定關卡；「無盡」循序漸進。進度自動保存在本機，隨時中斷與續玩都不遺失。",
+    "guideKeys": "快捷鍵：Tab 切換鏡片、Enter/Space 旋轉、Z 復原、H 提示、R 重來、Esc 關閉、? 說明。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "errorNotice": "發生非預期錯誤，你可以重新載入或重設本機紀錄。",
+    "reloadBtn": "重新載入",
+    "resetStorageBtn": "重設紀錄",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "重來",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "极简光束",
+    "daily": "每日",
+    "endless": "无尽",
+    "moves": "步数",
+    "lit": "点亮",
+    "undo": "撤销",
+    "hint": "提示",
+    "reset": "重来",
+    "share": "分享",
+    "next": "下一关",
+    "solved": "光束已接通",
+    "dailyDone": "今日 3 关已完成",
+    "copied": "已复制分享链接",
+    "copyPrompt": "请复制下方链接分享：",
+    "hintShown": "已标出一面可调整的镜片。",
+    "noHint": "已很接近，请检查光束末端。",
+    "guideIntroTitle": "玩法说明",
+    "guideIntro1": "轻点任意 45° 斜镜在 / 与 \\ 之间切换，引导柔和光束抵达所有同色接收器。",
+    "guideIntro2": "石柱会阻挡光线；玻璃棱镜会把光束左右分光；双色关卡需要暖光与青光各自点亮对应目标。",
+    "guideIntro3": "“每日”每天提供 3 道固定关卡；“无尽”循序渐进。进度自动保存在本地，随时中断与续玩。",
+    "guideKeys": "快捷键：Tab 切换镜片、Enter/Space 旋转、Z 撤销、H 提示、R 重来、Esc 关闭、? 说明。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "errorNotice": "发生意外错误，可以重新加载或重置本地记录。",
+    "reloadBtn": "重新加载",
+    "resetStorageBtn": "重置记录",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "重来",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "appTitle": "レイミラー",
+    "daily": "デイリー",
+    "endless": "エンドレス",
+    "moves": "手数",
+    "lit": "点灯",
+    "undo": "戻す",
+    "hint": "ヒント",
+    "reset": "やり直し",
+    "share": "共有",
+    "next": "次へ",
+    "solved": "接続完了",
+    "dailyDone": "本日の3問をクリア",
+    "copied": "共有リンクをコピーしました",
+    "copyPrompt": "下のリンクをコピーして共有：",
+    "hintShown": "調整できる鏡を1枚示しました。",
+    "noHint": "もうすぐです。光路の先を確認してください。",
+    "guideIntroTitle": "遊び方",
+    "guideIntro1": "45° の鏡をタップして / と \\ を切り替え、やわらかな光を同色の受信器すべてに導きます。",
+    "guideIntro2": "石柱は光を遮り、ガラスの菱形プリズムは左右に分岐します。2色ステージは琥珀と青緑をそれぞれの目標へ。",
+    "guideIntro3": "デイリーは毎日3問、エンドレスは段階的に難しくなります。進捗は端末に自動保存され、いつでも中断できます。",
+    "guideKeys": "操作キー：Tab 選択、Enter/Space 回転、Z 戻す、H ヒント、R リセット、Esc 閉じる、? ヘルプ。",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "errorNotice": "予期しないエラーが発生しました。再読み込みまたはデータ初期化をお試しください。",
+    "reloadBtn": "再読み込み",
+    "resetStorageBtn": "データ初期化",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "やり直し",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "appTitle": "레이 미러",
+    "daily": "일일",
+    "endless": "무한",
+    "moves": "이동",
+    "lit": "점등",
+    "undo": "실행취소",
+    "hint": "힌트",
+    "reset": "처음부터",
+    "share": "공유",
+    "next": "다음",
+    "solved": "연결 완료",
+    "dailyDone": "오늘의 3문제 완료",
+    "copied": "공유 링크가 복사되었습니다",
+    "copyPrompt": "아래 링크를 복사해 공유하세요:",
+    "hintShown": "조정할 거울 하나를 표시했습니다.",
+    "noHint": "거의 완성되었습니다. 빛의 경로를 살펴보세요.",
+    "guideIntroTitle": "플레이 방법",
+    "guideIntro1": "45° 거울을 탭해 / 와 \\ 사이를 전환하고, 부드러운 빛을 같은 색 수신기 모두로 연결하세요.",
+    "guideIntro2": "돌기둥은 빛을 막고 유리 프리즘은 좌우로 나눕니다. 두 가지 색 단계에서는 호박색과 청록색을 각각 맞춰 주세요.",
+    "guideIntro3": "일일 모드는 매일 3문제, 무한 모드는 차근차근 이어집니다. 진행 상황은 이 기기에 자동 저장됩니다.",
+    "guideKeys": "단축키: Tab 이동, Enter/Space 회전, Z 취소, H 힌트, R 초기화, Esc 닫기, ? 도움말.",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "errorNotice": "예기치 않은 오류가 발생했습니다. 새로고침하거나 데이터를 초기화하세요.",
+    "reloadBtn": "새로고침",
+    "resetStorageBtn": "기록 초기화",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "처음부터",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "appTitle": "Espejo de Luz",
+    "daily": "Diario",
+    "endless": "Sin fin",
+    "moves": "Movs",
+    "lit": "Luz",
+    "undo": "Deshacer",
+    "hint": "Pista",
+    "reset": "Reiniciar",
+    "share": "Compartir",
+    "next": "Siguiente",
+    "solved": "Conectado",
+    "dailyDone": "Los 3 completados",
+    "copied": "Enlace copiado",
+    "copyPrompt": "Copia el enlace de abajo:",
+    "hintShown": "Se ha marcado un espejo para girar.",
+    "noHint": "Casi listo: revisa el tramo abierto.",
+    "guideIntroTitle": "Cómo jugar",
+    "guideIntro1": "Toca cualquier espejo de 45° para alternar entre / y \\ y llevar el haz de luz a cada receptor de su color.",
+    "guideIntro2": "Los pilares bloquean la luz. Los prismas de vidrio dividen el rayo a izquierda y derecha.",
+    "guideIntro3": "Diario ofrece 3 tableros nuevos cada día. Sin fin guarda tu progreso en este dispositivo.",
+    "guideKeys": "Teclas: Tab elegir, Enter/Espacio girar, Z deshacer, H pista, R reiniciar, Esc cerrar, ? ayuda.",
+    "moreApps": "Ver más apps de TaiOne ↗",
+    "errorNotice": "Ocurrió un error inesperado. Recarga o reinicia los datos.",
+    "reloadBtn": "Recargar",
+    "resetStorageBtn": "Borrar datos",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Reiniciar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "appTitle": "Espelho de Luz",
+    "daily": "Diário",
+    "endless": "Infinito",
+    "moves": "Movs",
+    "lit": "Acesos",
+    "undo": "Desfazer",
+    "hint": "Dica",
+    "reset": "Reiniciar",
+    "share": "Compartilhar",
+    "next": "Próximo",
+    "solved": "Conectado",
+    "dailyDone": "Os 3 concluídos",
+    "copied": "Link copiado",
+    "copyPrompt": "Copie o link abaixo:",
+    "hintShown": "Um espelho para ajustar foi destacado.",
+    "noHint": "Quase lá — observe a ponta do feixe.",
+    "guideIntroTitle": "Como jogar",
+    "guideIntro1": "Toque em qualquer espelho de 45° para alternar entre / e \\ e guiar a luz até cada receptor da mesma cor.",
+    "guideIntro2": "Pilares bloqueiam o feixe. Prismas dividem a luz para a esquerda e direita.",
+    "guideIntro3": "Diário traz 3 fases por dia. Infinito salva seu progresso localmente neste dispositivo.",
+    "guideKeys": "Teclas: Tab selecionar, Enter/Espaço girar, Z desfazer, H dica, R reiniciar, Esc fechar, ? ajuda.",
+    "moreApps": "Ver mais apps da TaiOne ↗",
+    "errorNotice": "Algo inesperado aconteceu. Recarregue ou redefina os dados.",
+    "reloadBtn": "Recarregar",
+    "resetStorageBtn": "Redefinir dados",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Reiniciar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "appTitle": "Miroir de Lumière",
+    "daily": "Quotidien",
+    "endless": "Infini",
+    "moves": "Coups",
+    "lit": "Allumés",
+    "undo": "Annuler",
+    "hint": "Indice",
+    "reset": "Rejouer",
+    "share": "Partager",
+    "next": "Suivant",
+    "solved": "Connecté",
+    "dailyDone": "Les 3 réussis",
+    "copied": "Lien copié",
+    "copyPrompt": "Copiez le lien ci-dessous :",
+    "hintShown": "Un miroir à ajuster est mis en évidence.",
+    "noHint": "Presque : vérifiez la fin du rayon.",
+    "guideIntroTitle": "Comment jouer",
+    "guideIntro1": "Touchez un miroir à 45° pour basculer entre / et \\ et guider la lumière vers chaque récepteur assorti.",
+    "guideIntro2": "Les piliers bloquent la lumière. Les prismes séparent le rayon à gauche et à droite.",
+    "guideIntro3": "Quotidien propose 3 grilles par jour. Infini enregistre votre partie sur cet appareil.",
+    "guideKeys": "Clavier : Tab choisir, Entrée/Espace pivoter, Z annuler, H indice, R réinitialiser, Échap fermer.",
+    "moreApps": "Découvrir les autres apps TaiOne ↗",
+    "errorNotice": "Une erreur inattendue s’est produite. Rechargez ou réinitialisez.",
+    "reloadBtn": "Recharger",
+    "resetStorageBtn": "Réinitialiser",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Rejouer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Lichtspiegel",
+    "daily": "Täglich",
+    "endless": "Endlos",
+    "moves": "Züge",
+    "lit": "Aktiv",
+    "undo": "Zurück",
+    "hint": "Hinweis",
+    "reset": "Neustart",
+    "share": "Teilen",
+    "next": "Weiter",
+    "solved": "Verbunden",
+    "dailyDone": "Alle 3 gelöst",
+    "copied": "Link kopiert",
+    "copyPrompt": "Link zum Teilen kopieren:",
+    "hintShown": "Ein Spiegel zum Drehen ist markiert.",
+    "noHint": "Fast geschafft – prüfe das offene Ende.",
+    "guideIntroTitle": "So funktioniert es",
+    "guideIntro1": "Tippe auf einen 45°-Spiegel, um zwischen / und \\ zu wechseln und den Lichtstrahl in alle passenden Empfänger zu lenken.",
+    "guideIntro2": "Steinsäulen blockieren das Licht. Glasprismen teilen den Strahl nach links und rechts.",
+    "guideIntro3": "Täglich bietet 3 Rätsel pro Tag. Endlos speichert deinen Fortschritt lokal.",
+    "guideKeys": "Tasten: Tab wählen, Enter/Leertaste drehen, Z zurück, H Hinweis, R neu, Esc schließen.",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "errorNotice": "Ein unerwarteter Fehler ist aufgetreten. Neu laden oder zurücksetzen.",
+    "reloadBtn": "Neu laden",
+    "resetStorageBtn": "Zurücksetzen",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffnen Sie eine feste Version in einem neuen Tab mit eigenen Einstellungen oder laden Sie die HTML-Datei herunter. Die aktuelle App bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Laden",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Stellen Sie eine Verbindung her und öffnen Sie den Verlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "In Chrome das Menü ⋮ öffnen, Installieren oder Zum Startbildschirm hinzufügen wählen und den Hinweisen folgen.",
+    "download": "Offline-HTML herunterladen",
+    "browserUpdates": "Der Browser prüft beim Öffnen automatisch auf Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Nach Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App wird dadurch nicht aktualisiert. Nach einem Update erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei aktualisiert sich auch online nicht selbst. Für eine neue Version erneut herunterladen.",
+    "author": "TaiOne klingt ähnlich wie Taiwan. Wenn dir diese kleinen Werkzeuge gefallen, magst du Taiwan vielleicht auch ein kleines bisschen mehr.",
+    "feedback": "Problem / Vorschlag / Wunsch melden",
+    "clear": "Neustart",
+    "checkUpdate": "Nach Updates suchen und installieren",
+    "checking": "Wird geprüft…",
+    "latest": "Bereits aktuell.",
+    "updated": "Die neue Version wird beim nächsten Öffnen verwendet.",
+    "updateFailed": "Update fehlgeschlagen. Verbindung prüfen und erneut versuchen."
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Specchio di Luce",
+    "daily": "Oggi",
+    "endless": "Infinito",
+    "moves": "Mosse",
+    "lit": "Accesi",
+    "undo": "Annulla",
+    "hint": "Indizio",
+    "reset": "Ricomincia",
+    "share": "Condividi",
+    "next": "Avanti",
+    "solved": "Connesso",
+    "dailyDone": "Tutti e 3 risolti",
+    "copied": "Link copiato",
+    "copyPrompt": "Copia il link qui sotto:",
+    "hintShown": "Evidenziato uno specchio da ruotare.",
+    "noHint": "Ci sei quasi: controlla la fine del raggio.",
+    "guideIntroTitle": "Come giocare",
+    "guideIntro1": "Tocca uno specchio a 45° per alternare / e \\ e guidare il raggio verso ogni ricevitore dello stesso colore.",
+    "guideIntro2": "I pilastri bloccano la luce. I prismi di vetro dividono il fascio a sinistra e destra.",
+    "guideIntro3": "Oggi offre 3 schemi al giorno. Infinito salva i progressi su questo dispositivo.",
+    "guideKeys": "Tasti: Tab scegli, Invio/Spazio ruota, Z annulla, H indizio, R ricomincia, Esc chiudi.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "errorNotice": "Si è verificato un errore imprevisto. Ricarica o reimposta.",
+    "reloadBtn": "Ricarica",
+    "resetStorageBtn": "Reimposta dati",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in un’altra scheda con impostazioni separate oppure scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatico",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari, tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi alla schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML offline",
+    "browserUpdates": "Il browser controlla gli aggiornamenti all’apertura.",
+    "updates": "Per aggiornare l’app installata, scegli «Controlla e installa aggiornamenti». La nuova versione si applicherà al prossimo avvio.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo nemmeno online. Scaricalo di nuovo per avere una versione più recente.",
+    "author": "TaiOne suona simile a Taiwan. Se questi piccoli strumenti ti piacciono, spero ti facciano voler bene un po’ di più anche a Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Ricomincia",
+    "checkUpdate": "Controlla e installa aggiornamenti",
+    "checking": "Controllo…",
+    "latest": "È già aggiornata.",
+    "updated": "La nuova versione sarà attiva al prossimo avvio.",
+    "updateFailed": "Aggiornamento non riuscito. Controlla la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "appTitle": "Зеркало луча",
+    "daily": "День",
+    "endless": "Бескон.",
+    "moves": "Ходы",
+    "lit": "Цель",
+    "undo": "Назад",
+    "hint": "Подсказ.",
+    "reset": "Сброс",
+    "share": "Поделит.",
+    "next": "Далее",
+    "solved": "Соединено",
+    "dailyDone": "Все 3 решены",
+    "copied": "Ссылка скопирована",
+    "copyPrompt": "Скопируйте ссылку ниже:",
+    "hintShown": "Подсвечено одно зеркало для поворота.",
+    "noHint": "Почти готово — проверьте конец луча.",
+    "guideIntroTitle": "Как играть",
+    "guideIntro1": "Нажимайте на зеркала 45° (/ или \\), чтобы направить луч во все приёмники того же цвета.",
+    "guideIntro2": "Колонны блокируют свет, а стеклянные призмы делят луч влево и вправо.",
+    "guideIntro3": "В режиме дня — 3 задачи ежедневно. Прогресс сохраняется на этом устройстве.",
+    "guideKeys": "Клавиши: Tab выбор, Enter/Space поворот, Z назад, H подсказка, R сброс, Esc закрыть.",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "errorNotice": "Произошла ошибка. Перезагрузите страницу или сбросьте данные.",
+    "reloadBtn": "Обновить",
+    "resetStorageBtn": "Сбросить данные",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Открывайте фиксированные версии в новой вкладке с отдельными настройками или скачивайте HTML. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Показать все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Предыдущих версий пока нет.",
+    "pastUnavailable": "Проверьте соединение и откройте историю снова.",
+    "language": "Язык",
+    "auto": "Авто",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран „Домой“» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте подсказкам.",
+    "download": "Скачать автономный HTML",
+    "browserUpdates": "Браузер проверяет обновления при открытии.",
+    "updates": "Чтобы обновить установленное приложение, выберите «Проверить и установить обновления». Обновление применится при следующем запуске.",
+    "downloadHelp": "Сохраняет текущую версию как автономный HTML и не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "Файл HTML не обновляется автоматически даже в сети. Для новой версии скачайте его снова.",
+    "author": "TaiOne созвучно с названием Тайвань. Если эти маленькие инструменты вам нравятся, надеюсь, и Тайвань станет вам чуть ближе.",
+    "feedback": "Сообщить об ошибке / предложении",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "Установлена последняя версия.",
+    "updated": "Новая версия применится при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте соединение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appTitle": "Işık Aynası",
+    "daily": "Günlük",
+    "endless": "Sonsuz",
+    "moves": "Hamle",
+    "lit": "Açık",
+    "undo": "Geri",
+    "hint": "İpucu",
+    "reset": "Sıfırla",
+    "share": "Paylaş",
+    "next": "Sonraki",
+    "solved": "Bağlandı",
+    "dailyDone": "3 bulmaca tamam",
+    "copied": "Paylaşım bağlantısı kopyalandı",
+    "copyPrompt": "Aşağıdaki bağlantıyı kopyalayın:",
+    "hintShown": "Döndürülecek bir ayna vurgulandı.",
+    "noHint": "Çok yaklaştınız, açık ucu kontrol edin.",
+    "guideIntroTitle": "Nasıl oynanır",
+    "guideIntro1": "45° aynalara dokunarak / ile \\ arasında geçiş yapın ve ışığı aynı renkteki tüm alıcılara ulaştırın.",
+    "guideIntro2": "Taş sütunlar ışığı engeller. Cam prizmalar ışını sağa ve sola böler.",
+    "guideIntro3": "Günlük mod her gün 3 yeni bulmaca sunar. İlerleme cihazınızda saklanır.",
+    "guideKeys": "Tuşlar: Tab seç, Enter/Space çevir, Z geri, H ipucu, R sıfırla, Esc kapat.",
+    "moreApps": "TaiOne'un diğer uygulamaları ↗",
+    "errorNotice": "Beklenmeyen bir hata oluştu. Yenileyin veya verileri sıfırlayın.",
+    "reloadBtn": "Yenile",
+    "resetStorageBtn": "Verileri sıfırla",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Eski bir sürümü ayrı ayarlarla yeni sekmede açın veya HTML dosyasını indirin. Mevcut uygulama değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip geçmişi tekrar açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle’ye dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle’yi seçin ve adımları izleyin.",
+    "download": "Çevrimdışı HTML indir",
+    "browserUpdates": "Tarayıcı açıldığında güncellemeleri kontrol eder.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri kontrol et ve yükle”yi seçin. Yeni sürüm bir sonraki açılışta kullanılır.",
+    "downloadHelp": "Mevcut sürümü çevrimdışı HTML olarak kaydeder; yüklü uygulamayı güncellemez. Güncellemeden sonra dosyayı tekrar indirin.",
+    "fixedVersion": "HTML dosyası çevrimiçiyken bile otomatik güncellenmez. Yeni sürüm için tekrar indirin.",
+    "author": "TaiOne kulağa Tayvan gibi geliyor. Bu küçük araçları sevdiyseniz Tayvan’ı da biraz daha sevmenizi dilerim.",
+    "feedback": "Sorun / öneri / istek bildir",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri kontrol et ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Uygulama zaten güncel.",
+    "updated": "Yeni sürüm bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncellenemedi. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "appTitle": "مرآة الشعاع",
+    "daily": "يومي",
+    "endless": "مستمر",
+    "moves": "خطوات",
+    "lit": "مضاء",
+    "undo": "تراجع",
+    "hint": "تلميح",
+    "reset": "إعادة",
+    "share": "مشاركة",
+    "next": "التالي",
+    "solved": "متصل",
+    "dailyDone": "اكتملت الألغاز الثلاثة",
+    "copied": "تم نسخ الرابط",
+    "copyPrompt": "انسخ الرابط أدناه للمشاركة:",
+    "hintShown": "تم تحديد مرآة واحدة يمكن تعديلها.",
+    "noHint": "أنت قريب جدًا — راجع نهاية الشعاع.",
+    "guideIntroTitle": "طريقة اللعب",
+    "guideIntro1": "اضغط على أي مرآة بزاوية 45° للتبديل بين / و \\ وتوجيه الضوء إلى كل مستقبل بنفس اللون.",
+    "guideIntro2": "الأعمدة الحجرية تحجب الضوء، والمنشور الزجاجي يقسم الشعاع يمينًا ويسارًا.",
+    "guideIntro3": "يقدم الوضع اليومي 3 ألغاز كل يوم، ويُحفظ التقدم تلقائيًا على جهازك.",
+    "guideKeys": "المفاتيح: Tab للتحديد، Enter/Space للتدوير، Z تراجع، H تلميح، R إعادة، Esc إغلاق.",
+    "moreApps": "استكشف تطبيقات TaiOne الأخرى ↗",
+    "errorNotice": "حدث خطأ غير متوقع. أعد التحميل أو امسح البيانات.",
+    "reloadBtn": "إعادة تحميل",
+    "resetStorageBtn": "إعادة ضبط البيانات",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا في علامة تبويب جديدة بإعدادات منفصلة أو نزّل ملف HTML. لن يتغير التطبيق الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض جميع الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات أقدم.",
+    "pastUnavailable": "تحقق من الاتصال ثم أعد فتح السجل.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "مساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اضغط مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome افتح قائمة ⋮ واختر التثبيت أو الإضافة إلى الشاشة الرئيسية ثم اتبع التعليمات.",
+    "download": "تنزيل HTML دون إنترنت",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند فتح الصفحة.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». سيظهر الإصدار الجديد عند الفتح التالي.",
+    "downloadHelp": "يحفظ الإصدار الحالي كملف HTML دون إنترنت ولا يحدّث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدث ملف HTML تلقائيًا حتى مع الاتصال بالإنترنت. نزّله مجددًا للحصول على إصدار جديد.",
+    "author": "اسم TaiOne يشبه نطق تايوان. إذا أعجبتك هذه الأدوات الصغيرة، آمل أن تحب تايوان أكثر قليلًا أيضًا.",
+    "feedback": "إبلاغ عن مشكلة / اقتراح / فكرة",
+    "clear": "إعادة",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبّق الإصدار الجديد عند الفتح التالي.",
+    "updateFailed": "تعذر التحديث. تحقق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appTitle": "किरण दर्पण",
+    "daily": "दैनिक",
+    "endless": "अनंत",
+    "moves": "चालें",
+    "lit": "प्रकाशित",
+    "undo": "पूर्ववत",
+    "hint": "संकेत",
+    "reset": "रीसेट",
+    "share": "साझा",
+    "next": "अगला",
+    "solved": "जुड़ गया",
+    "dailyDone": "आज की 3 पहेलियाँ पूर्ण",
+    "copied": "लिंक कॉपी किया गया",
+    "copyPrompt": "साझा करने के लिए नीचे लिंक कॉपी करें:",
+    "hintShown": "एक दर्पण चिह्नित किया गया है।",
+    "noHint": "लगभग पूरा हो गया — खुले सिरे देखें।",
+    "guideIntroTitle": "कैसे खेलें",
+    "guideIntro1": "किसी भी 45° दर्पण को टैप करके / और \\ बदलें और किरण को सभी समान रंग के रिसीवर तक पहुँचाएँ।",
+    "guideIntro2": "पत्थर के स्तंभ प्रकाश रोकते हैं। कांच का प्रिज्म किरण को बाएँ-दाएँ बाँटता है।",
+    "guideIntro3": "दैनिक में रोज़ 3 पहेलियाँ मिलती हैं। प्रगति इसी डिवाइस पर सहेजी जाती है।",
+    "guideKeys": "कुंजियाँ: Tab चुनें, Enter/Space घुमाएँ, Z पूर्ववत, H संकेत, R रीसेट, Esc बंद करें।",
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "errorNotice": "कोई अनपेक्षित त्रुटि हुई। पुनः लोड या रीसेट करें।",
+    "reloadBtn": "पुनः लोड",
+    "resetStorageBtn": "डेटा रीसेट",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "वर्तमान संस्करण",
+    "pastHint": "पुराना संस्करण अलग सेटिंग्स के साथ नए टैब में खोलें या HTML डाउनलोड करें। वर्तमान ऐप नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पिछला संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "कनेक्शन जाँचें और इतिहास फिर खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर → होम स्क्रीन पर जोड़ें → जोड़ें टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेनू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र खोलने पर अपडेट की जाँच करता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट जाँचें और इंस्टॉल करें” चुनें। नया संस्करण अगली बार खोलने पर लागू होगा।",
+    "downloadHelp": "यह वर्तमान संस्करण को ऑफ़लाइन HTML के रूप में सहेजता है। इससे इंस्टॉल ऐप अपडेट नहीं होता। अपडेट के बाद फिर से डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट होने पर भी HTML फ़ाइल अपने-आप अपडेट नहीं होती। नए संस्करण के लिए दोबारा डाउनलोड करें।",
+    "author": "TaiOne का उच्चारण Taiwan जैसा है। अगर ये छोटे टूल आपको पसंद आएँ, तो उम्मीद है आपको ताइवान भी थोड़ा और पसंद आएगा।",
+    "feedback": "समस्या / सुझाव / नया ऐप अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट जाँचें और इंस्टॉल करें",
+    "checking": "जाँच हो रही है…",
+    "latest": "पहले से नवीनतम संस्करण है।",
+    "updated": "नया संस्करण अगली बार खोलने पर लागू होगा।",
+    "updateFailed": "अपडेट नहीं हो सका। कनेक्शन जाँचकर फिर कोशिश करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appTitle": "রশ্মি দর্পণ",
+    "daily": "দৈনিক",
+    "endless": "অন্তহীন",
+    "moves": "চাল",
+    "lit": "আলো",
+    "undo": "পূর্বাবস্থা",
+    "hint": "ইঙ্গিত",
+    "reset": "রিসেট",
+    "share": "শেয়ার",
+    "next": "পরবর্তী",
+    "solved": "সংযুক্ত",
+    "dailyDone": "আজকের ৩টি সম্পন্ন",
+    "copied": "লিংক কপি হয়েছে",
+    "copyPrompt": "শেয়ার করতে নিচের লিংক কপি করুন:",
+    "hintShown": "একটি আয়না চিহ্নিত করা হয়েছে।",
+    "noHint": "প্রায় হয়ে গেছে — খোলা পথটি দেখুন।",
+    "guideIntroTitle": "খেলার নিয়ম",
+    "guideIntro1": "যেকোনো ৪৫° আয়নায় ট্যাপ করে / ও \\ ঘোরান এবং আলোটিকে একই রঙের সব রিসিভারে পৌঁছে দিন।",
+    "guideIntro2": "পাথরের স্তম্ভ আলো আটকে দেয়। কাচের প্রিজম রশ্মিকে দুই পাশে ভাগ করে।",
+    "guideIntro3": "দৈনিক মোডে প্রতিদিন ৩টি নতুন ধাঁধা থাকে। অগ্রগতি এই ডিভাইসে সংরক্ষিত থাকে।",
+    "guideKeys": "কী: Tab নির্বাচন, Enter/Space ঘোরানো, Z পূর্বাবস্থা, H ইঙ্গিত, R রিসেট, Esc বন্ধ।",
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "errorNotice": "অপ্রত্যাশিত ত্রুটি হয়েছে। রিলোড বা ডেটা রিসেট করুন।",
+    "reloadBtn": "রিলোড",
+    "resetStorageBtn": "ডেটা রিসেট",
+    "pastTitle": "সংস্করণ ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "পুরোনো সংস্করণ আলাদা সেটিংসসহ নতুন ট্যাবে খুলুন বা HTML ডাউনলোড করুন। বর্তমান অ্যাপ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "সংযোগ পরীক্ষা করে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ",
+    "installApple": "Safari-এ শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন ট্যাপ করুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলে ইনস্টল বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইন HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার খোলার সময় আপডেট পরীক্ষা করে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট পরীক্ষা ও ইনস্টল করুন” নির্বাচন করুন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML হিসেবে সংরক্ষণ করে। এতে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "অনলাইনে থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে Taiwan-এর মতো। এই ছোট টুলগুলো ভালো লাগলে আশা করি তাইওয়ানকেও একটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা / পরামর্শ / অনুরোধ জানান",
+    "clear": "রিসেট",
+    "checkUpdate": "আপডেট পরীক্ষা ও ইনস্টল করুন",
+    "checking": "পরীক্ষা হচ্ছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appTitle": "Cermin Cahaya",
+    "daily": "Harian",
+    "endless": "Tanpa Batas",
+    "moves": "Langkah",
+    "lit": "Nyala",
+    "undo": "Urung",
+    "hint": "Petunjuk",
+    "reset": "Ulang",
+    "share": "Bagikan",
+    "next": "Lanjut",
+    "solved": "Terhubung",
+    "dailyDone": "3 teka-teki selesai",
+    "copied": "Tautan disalin",
+    "copyPrompt": "Salin tautan di bawah untuk berbagi:",
+    "hintShown": "Satu cermin untuk diputar disorot.",
+    "noHint": "Hampir selesai — cek ujung cahaya.",
+    "guideIntroTitle": "Cara bermain",
+    "guideIntro1": "Ketuk cermin 45° untuk beralih antara / dan \\ lalu arahkan cahaya ke semua penerima berwarna sama.",
+    "guideIntro2": "Pilar batu menghalangi cahaya. Prisma kaca membagi berkas ke kiri dan kanan.",
+    "guideIntro3": "Harian menyediakan 3 teka-teki baru setiap hari. Progres tersimpan otomatis di perangkat.",
+    "guideKeys": "Tombol: Tab pilih, Enter/Spasi putar, Z urung, H petunjuk, R ulang, Esc tutup.",
+    "moreApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "errorNotice": "Terjadi kesalahan tak terduga. Muat ulang atau atur ulang data.",
+    "reloadBtn": "Muat ulang",
+    "resetStorageBtn": "Reset data",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Aplikasi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi lalu buka ulang riwayat.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuk.",
+    "download": "Unduh HTML offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terpasang, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat dibuka berikutnya.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML offline tanpa memperbarui aplikasi terpasang. Unduh lagi setelah pembaruan.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meski sedang online. Unduh lagi untuk mendapatkan versi baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika alat kecil ini bermanfaat, semoga kamu juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / permintaan",
+    "clear": "Ulang",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Sudah versi terbaru.",
+    "updated": "Versi baru berlaku saat aplikasi dibuka berikutnya.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi lalu coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Gương Ánh Sáng",
+    "daily": "Hằng ngày",
+    "endless": "Vô tận",
+    "moves": "Bước",
+    "lit": "Sáng",
+    "undo": "Hoàn tác",
+    "hint": "Gợi ý",
+    "reset": "Đặt lại",
+    "share": "Chia sẻ",
+    "next": "Tiếp",
+    "solved": "Đã nối",
+    "dailyDone": "Hoàn thành 3 màn hôm nay",
+    "copied": "Đã sao chép liên kết",
+    "copyPrompt": "Sao chép liên kết bên dưới:",
+    "hintShown": "Đã đánh dấu một gương cần xoay.",
+    "noHint": "Sắp xong rồi — xem đầu tia sáng.",
+    "guideIntroTitle": "Cách chơi",
+    "guideIntro1": "Chạm vào gương 45° để đổi giữa / và \\ nhằm dẫn tia sáng tới mọi bộ thu cùng màu.",
+    "guideIntro2": "Cột đá chắn tia sáng. Lăng kính thủy tinh tách tia sang hai bên.",
+    "guideIntro3": "Chế độ Hằng ngày có 3 màn mới mỗi ngày. Tiến trình tự lưu trên thiết bị.",
+    "guideKeys": "Phím: Tab chọn, Enter/Space xoay, Z hoàn tác, H gợi ý, R đặt lại, Esc đóng.",
+    "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "errorNotice": "Đã xảy ra lỗi ngoài ý muốn. Hãy tải lại hoặc đặt lại dữ liệu.",
+    "reloadBtn": "Tải lại",
+    "resetStorageBtn": "Đặt lại dữ liệu",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong tab mới với cài đặt riêng hoặc tải tệp HTML. Ứng dụng hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản trước.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở menu ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải HTML ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra bản cập nhật mỗi khi mở trang.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới áp dụng ở lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại thành tệp HTML ngoại tuyến. Tệp tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới.",
+    "author": "TaiOne nghe gần giống Taiwan. Nếu những công cụ nhỏ này hữu ích, mong bạn cũng thêm yêu mến Đài Loan một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất",
+    "clear": "Đặt lại",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng bản mới nhất.",
+    "updated": "Phiên bản mới sẽ áp dụng ở lần mở tiếp theo.",
+    "updateFailed": "Cập nhật thất bại. Kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "กระจกแสง",
+    "daily": "รายวัน",
+    "endless": "ไม่รู้จบ",
+    "moves": "ครั้ง",
+    "lit": "ติด",
+    "undo": "ย้อน",
+    "hint": "คำใบ้",
+    "reset": "เริ่มใหม่",
+    "share": "แชร์",
+    "next": "ถัดไป",
+    "solved": "เชื่อมต่อแล้ว",
+    "dailyDone": "ครบ 3 ด่านวันนี้แล้ว",
+    "copied": "คัดลอกลิงก์แล้ว",
+    "copyPrompt": "คัดลอกลิงก์ด้านล่างเพื่อแชร์:",
+    "hintShown": "เน้นกระจกหนึ่งบานที่ปรับได้",
+    "noHint": "ใกล้แล้ว ลองดูปลายลำแสง",
+    "guideIntroTitle": "วิธีเล่น",
+    "guideIntro1": "แตะกระจก 45° เพื่อสลับ / และ \\ แล้วนำแสงไปยังตัวรับสีเดียวกันทุกจุด",
+    "guideIntro2": "เสาหินบังแสงได้ ปริซึมแก้วแยกลำแสงออกซ้ายและขวา",
+    "guideIntro3": "โหมดรายวันมี 3 ด่านใหม่ทุกวัน ความคืบหน้าจะบันทึกในอุปกรณ์อัตโนมัติ",
+    "guideKeys": "คีย์ลัด: Tab เลือก, Enter/Space หมุน, Z ย้อน, H คำใบ้, R เริ่มใหม่, Esc ปิด",
+    "moreApps": "ดูแอปอื่นของ TaiOne ↗",
+    "errorNotice": "เกิดข้อผิดพลาดที่ไม่คาดคิด โปรดโหลดใหม่หรือรีเซ็ตข้อมูล",
+    "reloadBtn": "โหลดใหม่",
+    "resetStorageBtn": "รีเซ็ตข้อมูล",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันคงที่ในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "เริ่มใหม่",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure deterministic optical simulation & guaranteed-solvable matrix puzzle generator.
+// Works identically in browsers (classic script) and Node.js (CommonJS).
+
+(function (global) {
+  const DIRS = [
+    { dr: -1, dc: 0 }, // 0: North
+    { dr: 0, dc: 1 },  // 1: East
+    { dr: 1, dc: 0 },  // 2: South
+    { dr: 0, dc: -1 }  // 3: West
+  ];
+  const COLORS = ['amber', 'teal'];
+  const COLOR_IDX = { amber: 0, teal: 1 };
+
+  function reflectDir(dir, state) {
+    // state 0 = '/' : N<->E, S<->W (dir ^ 1)
+    // state 1 = '\' : N<->W, S<->E (3 - dir)
+    return state === 0 ? (dir ^ 1) : (3 - dir);
+  }
+
+  function mirrorForTurn(inDir, outDir) {
+    if ((inDir ^ 1) === outDir) return 0; // '/'
+    if ((3 - inDir) === outDir) return 1; // '\'
+    return -1;
+  }
+
+  function splitDirs(dir) {
+    return [(dir + 1) & 3, (dir + 3) & 3];
+  }
+
+  function hashString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function rand() {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function randInt(rng, lo, hi) {
+    return lo + Math.floor(rng() * (hi - lo + 1));
+  }
+
+  function shuffle(rng, arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function keyOf(r, c) {
+    return r + ',' + c;
+  }
+
+  function inBounds(size, r, c) {
+    return r >= 0 && r < size && c >= 0 && c < size;
+  }
+
+  // Trace all beams on a puzzle with current mirror states array/map.
+  // Returns { segments, litReceivers, wrongReceivers, hitMirrors, hitSplitters, usedCells, allSolved, receiverCount }
+  function traceBeams(puzzle, mirrorStates) {
+    const size = puzzle.size;
+    const grid = new Map();
+    const emitters = [];
+    const receivers = [];
+    for (const cell of puzzle.cells) {
+      grid.set(keyOf(cell.r, cell.c), cell);
+      if (cell.type === 'emitter') emitters.push(cell);
+      else if (cell.type === 'receiver') receivers.push(cell);
+    }
+
+    const mirrorMap = mirrorStates instanceof Map
+      ? mirrorStates
+      : new Map(Object.entries(mirrorStates || {}));
+
+    const segments = [];
+    const visited = new Set();
+    const litReceivers = new Set();
+    const wrongReceivers = new Set();
+    const hitMirrors = new Set();
+    const hitSplitters = new Set();
+    const usedCells = new Set();
+    const maxSegs = 512;
+
+    const queue = [];
+    for (const em of emitters) {
+      usedCells.add(keyOf(em.r, em.c));
+      queue.push({ r: em.r, c: em.c, dir: em.dir, color: em.color });
+    }
+
+    let segCount = 0;
+    while (queue.length && segCount < maxSegs) {
+      const ray = queue.shift();
+      const cIdx = COLOR_IDX[ray.color] ?? 0;
+      const stateKey = ((ray.r * 16 + ray.c) << 3) | (ray.dir << 1) | cIdx;
+      if (visited.has(stateKey)) continue;
+      visited.add(stateKey);
+
+      const d = DIRS[ray.dir];
+      let nr = ray.r + d.dr;
+      let nc = ray.c + d.dc;
+      let hitWall = false;
+
+      if (!inBounds(size, nr, nc)) {
+        // Short exit ray toward board edge
+        segments.push({
+          r1: ray.r, c1: ray.c,
+          r2: ray.r + d.dr * 0.52,
+          c2: ray.c + d.dc * 0.52,
+          color: ray.color,
+          dir: ray.dir,
+          exit: true
+        });
+        segCount++;
+        continue;
+      }
+
+      const startR = ray.r;
+      const startC = ray.c;
+
+      while (inBounds(size, nr, nc)) {
+        const k = keyOf(nr, nc);
+        usedCells.add(k);
+        const cell = grid.get(k);
+        if (!cell) {
+          nr += d.dr;
+          nc += d.dc;
+          continue;
+        }
+        if (cell.type === 'wall' || cell.type === 'emitter') {
+          // Stop cleanly at the face of the obstacle (0.48 cell back toward beam start)
+          segments.push({
+            r1: startR, c1: startC,
+            r2: nr - d.dr * 0.44,
+            c2: nc - d.dc * 0.44,
+            color: ray.color,
+            dir: ray.dir,
+            stopped: true
+          });
+          segCount++;
+          hitWall = true;
+          break;
+        }
+        if (cell.type === 'receiver') {
+          segments.push({
+            r1: startR, c1: startC,
+            r2: nr, c2: nc,
+            color: ray.color,
+            dir: ray.dir,
+            receiver: true
+          });
+          segCount++;
+          if (cell.color === ray.color) litReceivers.add(k);
+          else wrongReceivers.add(k);
+          hitWall = true;
+          break;
+        }
+        if (cell.type === 'mirror') {
+          segments.push({
+            r1: startR, c1: startC,
+            r2: nr, c2: nc,
+            color: ray.color,
+            dir: ray.dir
+          });
+          segCount++;
+          hitMirrors.add(k);
+          const mState = mirrorMap.has(k) ? mirrorMap.get(k) : cell.initial;
+          const outDir = reflectDir(ray.dir, mState === 1 ? 1 : 0);
+          queue.push({ r: nr, c: nc, dir: outDir, color: ray.color });
+          hitWall = true;
+          break;
+        }
+        if (cell.type === 'splitter') {
+          segments.push({
+            r1: startR, c1: startC,
+            r2: nr, c2: nc,
+            color: ray.color,
+            dir: ray.dir
+          });
+          segCount++;
+          hitSplitters.add(k);
+          const [d1, d2] = splitDirs(ray.dir);
+          queue.push({ r: nr, c: nc, dir: d1, color: ray.color });
+          queue.push({ r: nr, c: nc, dir: d2, color: ray.color });
+          hitWall = true;
+          break;
+        }
+        nr += d.dr;
+        nc += d.dc;
+      }
+
+      if (!hitWall) {
+        // Exited the board edge past the last cell
+        const edgeR = nr - d.dr * 0.48;
+        const edgeC = nc - d.dc * 0.48;
+        segments.push({
+          r1: startR, c1: startC,
+          r2: edgeR, c2: edgeC,
+          color: ray.color,
+          dir: ray.dir,
+          exit: true
+        });
+        segCount++;
+      }
+    }
+
+    const receiverCount = receivers.length;
+    const allSolved = receiverCount > 0 && litReceivers.size === receiverCount;
+    return {
+      segments,
+      litReceivers,
+      wrongReceivers,
+      hitMirrors,
+      hitSplitters,
+      usedCells,
+      allSolved,
+      receiverCount
+    };
+  }
+
+  function buildMirrorStateObj(puzzle, field) {
+    const out = {};
+    for (const cell of puzzle.cells) {
+      if (cell.type === 'mirror') {
+        out[keyOf(cell.r, cell.c)] = cell[field];
+      }
+    }
+    return out;
+  }
+
+  function countSolutionDiff(puzzle, currentStates) {
+    let diff = 0;
+    for (const cell of puzzle.cells) {
+      if (cell.type !== 'mirror') continue;
+      const k = keyOf(cell.r, cell.c);
+      if (currentStates[k] !== cell.solution) diff++;
+    }
+    return diff;
+  }
+
+  function profileFor(mode, index) {
+    if (mode === 'daily') {
+      if (index === 0) {
+        return { size: 5, emitters: 1, splitters: 0, minTurns: 3, maxTurns: 5, walls: [2, 3], decoys: 1, dual: false, label: 'I' };
+      }
+      if (index === 1) {
+        return { size: 6, emitters: 1, splitters: 1, minTurns: 3, maxTurns: 5, walls: [3, 5], decoys: 2, dual: false, label: 'II' };
+      }
+      return { size: 7, emitters: 2, splitters: 1, minTurns: 4, maxTurns: 6, walls: [4, 7], decoys: 2, dual: true, label: 'III' };
+    }
+    // Endless progression ramps serenely
+    const lv = Math.max(1, index);
+    if (lv <= 2) {
+      return { size: 5, emitters: 1, splitters: 0, minTurns: 3, maxTurns: 5, walls: [2, 4], decoys: 1, dual: false };
+    }
+    if (lv <= 5) {
+      return { size: 6, emitters: 1, splitters: 1, minTurns: 3, maxTurns: 5, walls: [3, 6], decoys: 2, dual: false };
+    }
+    if (lv % 3 === 0) {
+      return { size: 7, emitters: 2, splitters: 0, minTurns: 4, maxTurns: 6, walls: [5, 8], decoys: 2, dual: true };
+    }
+    if (lv % 3 === 1) {
+      return { size: 7, emitters: 1, splitters: 1, minTurns: 4, maxTurns: 6, walls: [5, 8], decoys: 3, dual: false };
+    }
+    return { size: 7, emitters: 2, splitters: 1, minTurns: 4, maxTurns: 6, walls: [4, 7], decoys: 2, dual: true };
+  }
+
+  function randomEdgeEmitter(rng, size, grid, color) {
+    const candidates = [];
+    for (let i = 0; i < size; i++) {
+      candidates.push({ r: 0, c: i, dir: 2 });        // top edge facing South
+      candidates.push({ r: size - 1, c: i, dir: 0 }); // bottom edge facing North
+      candidates.push({ r: i, c: 0, dir: 1 });        // left edge facing East
+      candidates.push({ r: i, c: size - 1, dir: 3 }); // right edge facing West
+    }
+    for (const cand of shuffle(rng, candidates)) {
+      const k = keyOf(cand.r, cand.c);
+      if (grid.has(k)) continue;
+      // Avoid immediate blocked neighbor
+      const d = DIRS[cand.dir];
+      const nr = cand.r + d.dr;
+      const nc = cand.c + d.dc;
+      if (inBounds(size, nr, nc) && !grid.has(keyOf(nr, nc))) {
+        return { type: 'emitter', r: cand.r, c: cand.c, dir: cand.dir, color };
+      }
+    }
+    return null;
+  }
+
+  // Try to carve a single non-conflicting path of turns starting from (sr, sc) going startDir.
+  // Returns { ok, mirrors, receiver, endCell } or { ok: false }.
+  function tryCarveBranch(rng, size, grid, sr, sc, startDir, color, targetTurns, beamForbidden) {
+    const d0 = DIRS[startDir];
+    let r = sr;
+    let c = sc;
+    let dir = startDir;
+    const mirrors = [];
+    const pathSet = new Set();
+
+    function stepOptions(cr, cc, cdir) {
+      const d = DIRS[cdir];
+      const opts = [];
+      for (let dist = 1; dist < size; dist++) {
+        const nr = cr + d.dr * dist;
+        const nc = cc + d.dc * dist;
+        if (!inBounds(size, nr, nc)) break;
+        const k = keyOf(nr, nc);
+        const existing = grid.get(k);
+        if (existing) {
+          // Stop before any existing solid/node piece
+          break;
+        }
+        if (beamForbidden.has(k)) continue;
+        opts.push({ r: nr, c: nc, dist });
+      }
+      return opts;
+    }
+
+    if (!inBounds(size, r + d0.dr, c + d0.dc)) return { ok: false };
+
+    for (let t = 0; t < targetTurns; t++) {
+      const opts = stepOptions(r, c, dir).filter(o => !pathSet.has(keyOf(o.r, o.c)));
+      if (!opts.length) return { ok: false };
+      // Prefer moderate step lengths (dist 1..3) so paths stay rich
+      const weighted = opts.slice().sort((a, b) => (Math.abs(a.dist - 2) + rng() * 1.4) - (Math.abs(b.dist - 2) + rng() * 1.4));
+      let placed = false;
+      for (const pick of weighted.slice(0, 3)) {
+        const pk = keyOf(pick.r, pick.c);
+        const turns = shuffle(rng, [(dir + 1) & 3, (dir + 3) & 3]);
+        for (const outDir of turns) {
+          const od = DIRS[outDir];
+          if (!inBounds(size, pick.r + od.dr, pick.c + od.dc)) continue;
+          const nextK = keyOf(pick.r + od.dr, pick.c + od.dc);
+          if (grid.has(nextK) && t < targetTurns - 1) continue;
+          const mState = mirrorForTurn(dir, outDir);
+          if (mState < 0) continue;
+          // Record straight segments traversed as forbidden for placing future endpoints
+          for (let s = 1; s < pick.dist; s++) {
+            pathSet.add(keyOf(r + DIRS[dir].dr * s, c + DIRS[dir].dc * s));
+          }
+          pathSet.add(pk);
+          mirrors.push({ type: 'mirror', r: pick.r, c: pick.c, solution: mState, initial: mState });
+          r = pick.r;
+          c = pick.c;
+          dir = outDir;
+          placed = true;
+          break;
+        }
+        if (placed) break;
+      }
+      if (!placed) return { ok: false };
+    }
+
+    // Final straight segment to receiver
+    const endOpts = stepOptions(r, c, dir).filter(o => !pathSet.has(keyOf(o.r, o.c)));
+    if (!endOpts.length) return { ok: false };
+    const recPick = endOpts[Math.floor(rng() * endOpts.length)];
+    // Check that straight path doesn't hit any earlier mirror we placed in this branch
+    for (let s = 1; s <= recPick.dist; s++) {
+      const ck = keyOf(r + DIRS[dir].dr * s, c + DIRS[dir].dc * s);
+      if (mirrors.some(m => m.r === r + DIRS[dir].dr * s && m.c === c + DIRS[dir].dc * s)) return { ok: false };
+    }
+    const receiver = { type: 'receiver', r: recPick.r, c: recPick.c, color };
+    return { ok: true, mirrors, receiver };
+  }
+
+  function tryBuildSingleAttempt(rng, profile) {
+    const size = profile.size;
+    const grid = new Map();
+    const cells = [];
+
+    function place(cell) {
+      grid.set(keyOf(cell.r, cell.c), cell);
+      cells.push(cell);
+    }
+
+    // Emitter 1 (amber)
+    const em1 = randomEdgeEmitter(rng, size, grid, 'amber');
+    if (!em1) return null;
+    place(em1);
+
+    const beamForbidden = new Set();
+
+    if (profile.splitters === 1) {
+      // Carve trunk of 0..1 turns to an interior splitter cell
+      const trunkTurns = randInt(rng, 0, 1);
+      let sr = em1.r;
+      let sc = em1.c;
+      let sDir = em1.dir;
+
+      for (let t = 0; t < trunkTurns; t++) {
+        const d = DIRS[sDir];
+        const opts = [];
+        for (let dist = 1; dist < size - 1; dist++) {
+          const nr = sr + d.dr * dist;
+          const nc = sc + d.dc * dist;
+          if (!inBounds(size, nr, nc) || grid.has(keyOf(nr, nc))) break;
+          opts.push({ r: nr, c: nc });
+        }
+        if (!opts.length) return null;
+        const pick = opts[randInt(rng, 0, opts.length - 1)];
+        const outDir = shuffle(rng, [(sDir + 1) & 3, (sDir + 3) & 3])[0];
+        if (!inBounds(size, pick.r + DIRS[outDir].dr, pick.c + DIRS[outDir].dc)) return null;
+        const m = { type: 'mirror', r: pick.r, c: pick.c, solution: mirrorForTurn(sDir, outDir), initial: mirrorForTurn(sDir, outDir) };
+        place(m);
+        sr = pick.r;
+        sc = pick.c;
+        sDir = outDir;
+      }
+
+      // Pick splitter position along sDir strictly inside board (room on both perpendicular sides)
+      const sd = DIRS[sDir];
+      const spOpts = [];
+      for (let dist = 1; dist < size; dist++) {
+        const nr = sr + sd.dr * dist;
+        const nc = sc + sd.dc * dist;
+        if (!inBounds(size, nr, nc) || grid.has(keyOf(nr, nc))) break;
+        const [dA, dB] = splitDirs(sDir);
+        const aOk = inBounds(size, nr + DIRS[dA].dr, nc + DIRS[dA].dc) && !grid.has(keyOf(nr + DIRS[dA].dr, nc + DIRS[dA].dc));
+        const bOk = inBounds(size, nr + DIRS[dB].dr, nc + DIRS[dB].dc) && !grid.has(keyOf(nr + DIRS[dB].dr, nc + DIRS[dB].dc));
+        if (aOk && bOk) spOpts.push({ r: nr, c: nc });
+      }
+      if (!spOpts.length) return null;
+      const spPos = spOpts[randInt(rng, 0, spOpts.length - 1)];
+      place({ type: 'splitter', r: spPos.r, c: spPos.c });
+
+      const [dA, dB] = splitDirs(sDir);
+      const branchA = tryCarveBranch(rng, size, grid, spPos.r, spPos.c, dA, 'amber', randInt(rng, 1, 2), beamForbidden);
+      if (!branchA.ok) return null;
+      for (const m of branchA.mirrors) place(m);
+      place(branchA.receiver);
+
+      const branchB = tryCarveBranch(rng, size, grid, spPos.r, spPos.c, dB, 'amber', randInt(rng, 1, 2), beamForbidden);
+      if (!branchB.ok) return null;
+      for (const m of branchB.mirrors) place(m);
+      place(branchB.receiver);
+    } else {
+      const turns = randInt(rng, profile.minTurns, profile.maxTurns);
+      const main = tryCarveBranch(rng, size, grid, em1.r, em1.c, em1.dir, 'amber', turns, beamForbidden);
+      if (!main.ok) return null;
+      for (const m of main.mirrors) place(m);
+      place(main.receiver);
+    }
+
+    // Optional second color emitter (teal)
+    if (profile.dual) {
+      const em2 = randomEdgeEmitter(rng, size, grid, 'teal');
+      if (!em2) return null;
+      place(em2);
+      const tealTurns = randInt(rng, 2, 4);
+      const tealBranch = tryCarveBranch(rng, size, grid, em2.r, em2.c, em2.dir, 'teal', tealTurns, beamForbidden);
+      if (!tealBranch.ok) return null;
+      for (const m of tealBranch.mirrors) place(m);
+      place(tealBranch.receiver);
+    }
+
+    // Verify solved board actually lights ALL receivers!
+    const puzzle = { size, cells };
+    let solStates = buildMirrorStateObj(puzzle, 'solution');
+    let solTrace = traceBeams(puzzle, solStates);
+    if (!solTrace.allSolved) return null;
+
+    // Require enough hit mirrors so the puzzle feels rewarding
+    const criticalKeys = [...solTrace.hitMirrors];
+    if (criticalKeys.length < (profile.size <= 5 ? 3 : 4)) return null;
+
+    // Place tasteful architectural wall pillars ONLY on unused cells
+    const emptyUnused = [];
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const k = keyOf(r, c);
+        if (!grid.has(k) && !solTrace.usedCells.has(k)) emptyUnused.push({ r, c });
+      }
+    }
+    const wallCount = Math.min(randInt(rng, profile.walls[0], profile.walls[1]), Math.max(0, emptyUnused.length - 1));
+    const shuffledEmpty = shuffle(rng, emptyUnused);
+    for (let i = 0; i < wallCount; i++) {
+      const p = shuffledEmpty[i];
+      place({ type: 'wall', r: p.r, c: p.c });
+    }
+
+    // Place optional decoy mirrors on remaining untouched cells (guaranteed harmless to solution)
+    const decoyCap = Math.min(profile.decoys, Math.max(0, shuffledEmpty.length - wallCount));
+    for (let i = 0; i < decoyCap; i++) {
+      const p = shuffledEmpty[wallCount + i];
+      const st = rng() < 0.5 ? 0 : 1;
+      place({ type: 'mirror', r: p.r, c: p.c, solution: st, initial: st });
+    }
+
+    // Final verify solved trace after adding walls & decoys
+    solStates = buildMirrorStateObj(puzzle, 'solution');
+    solTrace = traceBeams(puzzle, solStates);
+    if (!solTrace.allSolved) return null;
+
+    // Scramble critical mirrors so the start state is genuinely unsolved
+    const flipList = shuffle(rng, [...solTrace.hitMirrors]);
+    const flipTarget = Math.min(flipList.length, Math.max(2, Math.ceil(flipList.length * 0.7)));
+    const flipped = new Set(flipList.slice(0, flipTarget));
+    for (const cell of puzzle.cells) {
+      if (cell.type !== 'mirror') continue;
+      const k = keyOf(cell.r, cell.c);
+      if (flipped.has(k)) cell.initial = cell.solution ^ 1;
+      else if (!solTrace.hitMirrors.has(k) && rng() < 0.5) cell.initial = cell.solution ^ 1;
+      else cell.initial = cell.solution;
+    }
+
+    // Guarantee initial state is unsolved (flip remaining critical mirrors if accidentally solved!)
+    let initStates = buildMirrorStateObj(puzzle, 'initial');
+    let initTrace = traceBeams(puzzle, initStates);
+    if (initTrace.allSolved) {
+      for (const k of flipList) {
+        const cell = grid.get(k);
+        cell.initial = cell.solution ^ 1;
+        initStates[k] = cell.initial;
+        initTrace = traceBeams(puzzle, initStates);
+        if (!initTrace.allSolved) break;
+      }
+    }
+    if (initTrace.allSolved) return null;
+
+    // Par = number of critical mirrors differing from solution (minimal known flips)
+    let par = 0;
+    for (const k of solTrace.hitMirrors) {
+      const cell = grid.get(k);
+      if (cell && cell.initial !== cell.solution) par++;
+    }
+    puzzle.par = Math.max(2, par);
+    return puzzle;
+  }
+
+  // Handcrafted fallback blueprints (verified solvable, serene geometry)
+  function fallbackPuzzle(variant) {
+    if (variant === 'splitter') {
+      return {
+        size: 6,
+        par: 4,
+        cells: [
+          { type: 'emitter', r: 2, c: 0, dir: 1, color: 'amber' },
+          { type: 'mirror', r: 2, c: 1, solution: 0, initial: 1 },
+          { type: 'mirror', r: 1, c: 1, solution: 0, initial: 1 },
+          { type: 'splitter', r: 1, c: 3 },
+          { type: 'mirror', r: 0, c: 3, solution: 0, initial: 1 },
+          { type: 'receiver', r: 0, c: 5, color: 'amber' },
+          { type: 'mirror', r: 4, c: 3, solution: 1, initial: 0 },
+          { type: 'receiver', r: 4, c: 5, color: 'amber' },
+          { type: 'wall', r: 3, c: 1 },
+          { type: 'wall', r: 2, c: 5 }
+        ]
+      };
+    }
+    if (variant === 'dual') {
+      return {
+        size: 7,
+        par: 5,
+        cells: [
+          { type: 'emitter', r: 1, c: 0, dir: 1, color: 'amber' },
+          { type: 'mirror', r: 1, c: 2, solution: 1, initial: 0 },
+          { type: 'mirror', r: 5, c: 2, solution: 1, initial: 0 },
+          { type: 'mirror', r: 5, c: 5, solution: 0, initial: 1 },
+          { type: 'receiver', r: 2, c: 5, color: 'amber' },
+          { type: 'emitter', r: 0, c: 4, dir: 2, color: 'teal' },
+          { type: 'mirror', r: 3, c: 4, solution: 0, initial: 1 },
+          { type: 'mirror', r: 3, c: 1, solution: 1, initial: 0 },
+          { type: 'receiver', r: 6, c: 1, color: 'teal' },
+          { type: 'wall', r: 0, c: 1 },
+          { type: 'wall', r: 6, c: 5 }
+        ]
+      };
+    }
+    return {
+      size: 5,
+      par: 3,
+      cells: [
+        { type: 'emitter', r: 0, c: 0, dir: 1, color: 'amber' },
+        { type: 'mirror', r: 0, c: 3, solution: 1, initial: 0 },
+        { type: 'mirror', r: 3, c: 3, solution: 0, initial: 1 },
+        { type: 'mirror', r: 3, c: 1, solution: 1, initial: 0 },
+        { type: 'receiver', r: 1, c: 1, color: 'amber' },
+        { type: 'wall', r: 2, c: 2 },
+        { type: 'wall', r: 4, c: 4 }
+      ]
+    };
+  }
+
+  function generatePuzzle(options) {
+    const mode = options.mode === 'daily' ? 'daily' : 'endless';
+    const index = Number.isInteger(options.index) ? options.index : (mode === 'daily' ? 0 : 1);
+    const seedStr = options.seed || (mode === 'daily'
+      ? 'ray-mirror:daily:' + (options.date || '2026-12-25') + ':' + index
+      : 'ray-mirror:endless:' + (options.runSeed || '1001') + ':' + index);
+    const seed = hashString(seedStr);
+    const rng = mulberry32(seed);
+    const profile = profileFor(mode, index);
+
+    let puzzle = null;
+    for (let attempt = 0; attempt < 90; attempt++) {
+      puzzle = tryBuildSingleAttempt(rng, profile);
+      if (puzzle) break;
+    }
+    if (!puzzle) {
+      puzzle = fallbackPuzzle(profile.dual ? 'dual' : profile.splitters ? 'splitter' : 'basic');
+    }
+
+    // Double-check invariant before returning
+    const solOk = traceBeams(puzzle, buildMirrorStateObj(puzzle, 'solution')).allSolved;
+    if (!solOk) puzzle = fallbackPuzzle('basic');
+
+    puzzle.id = seedStr;
+    puzzle.mode = mode;
+    puzzle.index = index;
+    puzzle.date = mode === 'daily' ? (options.date || '2026-12-25') : null;
+    puzzle.runSeed = mode === 'endless' ? String(options.runSeed || '1001') : null;
+    puzzle.seed = seed;
+    return puzzle;
+  }
+
+  // Pick one critical mirror whose current state disagrees with the carved solution.
+  function pickHintMirror(puzzle, currentStates) {
+    const solTrace = traceBeams(puzzle, buildMirrorStateObj(puzzle, 'solution'));
+    for (const cell of puzzle.cells) {
+      if (cell.type !== 'mirror') continue;
+      const k = keyOf(cell.r, cell.c);
+      if (solTrace.hitMirrors.has(k) && currentStates[k] !== cell.solution) {
+        return { r: cell.r, c: cell.c, key: k };
+      }
+    }
+    // Fallback if player is on an alternative path: highlight any mirror differing from solution
+    for (const cell of puzzle.cells) {
+      if (cell.type !== 'mirror') continue;
+      const k = keyOf(cell.r, cell.c);
+      if (currentStates[k] !== cell.solution) return { r: cell.r, c: cell.c, key: k };
+    }
+    return null;
+  }
+
+  function localDateKey(dateObj) {
+    const d = dateObj || new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function encodeShareHash(state) {
+    const p = new URLSearchParams();
+    if (state.mode === 'daily') {
+      p.set('m', 'd');
+      if (/^\d{4}-\d{2}-\d{2}$/.test(state.date || '')) p.set('d', state.date);
+      p.set('i', String(Math.max(0, Math.min(2, state.index | 0))));
+    } else {
+      p.set('m', 'e');
+      p.set('s', String(state.runSeed || '1001').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12) || '1001');
+      p.set('l', String(Math.max(1, Math.min(9999, state.index | 0))));
+    }
+    return '#' + p.toString();
+  }
+
+  function parseShareHash(hashStr) {
+    if (!hashStr || hashStr.length < 2) return null;
+    const raw = hashStr.startsWith('#') ? hashStr.slice(1) : hashStr;
+    const p = new URLSearchParams(raw);
+    const m = p.get('m');
+    if (m === 'd') {
+      const date = p.get('d');
+      const idx = Number(p.get('i'));
+      if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+      return {
+        mode: 'daily',
+        date: date || null,
+        index: Number.isInteger(idx) && idx >= 0 && idx <= 2 ? idx : 0
+      };
+    }
+    if (m === 'e') {
+      const s = (p.get('s') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12);
+      const lv = Number(p.get('l'));
+      if (!s || !Number.isInteger(lv) || lv < 1 || lv > 9999) return null;
+      return { mode: 'endless', runSeed: s, index: lv };
+    }
+    return null;
+  }
+
+  const RayEngine = {
+    DIRS,
+    COLORS,
+    keyOf,
+    reflectDir,
+    mirrorForTurn,
+    splitDirs,
+    hashString,
+    mulberry32,
+    traceBeams,
+    buildMirrorStateObj,
+    countSolutionDiff,
+    generatePuzzle,
+    pickHintMirror,
+    localDateKey,
+    encodeShareHash,
+    parseShareHash
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = RayEngine;
+  if (global) global.RayEngine = RayEngine;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const LANG_KEY = 'ray-mirror.language';
+  const STATE_KEY = 'ray-mirror.state';
+  const SCHEMA_VERSION = 1;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  const COLOR_STYLES = {
+    amber: { outer: '#e7ad4a', glow: '#f3c66f', core: '#fff5d8', dim: '#756448' },
+    teal: { outer: '#4fb0b5', glow: '#78d2d6', core: '#e4fbfc', dim: '#466a6c' }
+  };
+
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  const errorBanner = el('errorBanner');
+  const toastEl = el('toast');
+  let toastTimer = null;
+
+  // Global error rescue hatch (no silent white screens)
+  function showErrorRescue() {
+    if (errorBanner) errorBanner.hidden = false;
+  }
+  window.addEventListener('error', showErrorRescue);
+  window.addEventListener('unhandledrejection', showErrorRescue);
+
+  function safeStorageGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function safeStorageSet(key, value) {
+    try { localStorage.setItem(key, value); } catch {}
+  }
+  function safeStorageRemove(key) {
+    try { localStorage.removeItem(key); } catch {}
+  }
+
+  function svgEl(tag, attrs) {
+    const node = document.createElementNS(SVG_NS, tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    }
+    return node;
+  }
+
+  // Language setup (R042: version + Beta + by TaiOne pure non-clickable text)
+  let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  langChoice ||= matchLanguage(safeStorageGet(LANG_KEY));
+
+  function renderVersionText() {
+    const verEl = el('version');
+    if (!verEl) return;
+    verEl.replaceChildren(
+      document.createTextNode(RELEASE + ' · Beta '),
+      Object.assign(document.createElement('span'), { className: 'byline', textContent: 'by TaiOne' })
+    );
+  }
+  renderVersionText();
+
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    language.add(new Option(text.name, code));
+  }
+
+  function currentLang() {
+    return langChoice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function t(key) {
+    const code = currentLang();
+    return messages[code]?.[key] ?? messages.en[key] ?? key;
+  }
+
+  function showToast(text) {
+    if (!toastEl) return;
+    toastEl.textContent = text;
+    toastEl.setAttribute('aria-hidden', 'false');
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('show');
+      toastEl.setAttribute('aria-hidden', 'true');
+    }, 1800);
+  }
+
+  // Persistent app state with schemaVersion & corrupt JSON self-healing
+  function defaultState() {
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      mode: 'daily',
+      dailyDate: RayEngine.localDateKey(),
+      dailyIndex: 0,
+      dailySlots: [{}, {}, {}],
+      endlessSeed: String(RayEngine.hashString(RayEngine.localDateKey() + ':endless') % 99999 + 1000),
+      endlessLevel: 1,
+      endlessSlot: {}
+    };
+  }
+
+  function sanitizeSlot(slot) {
+    if (!slot || typeof slot !== 'object' || Array.isArray(slot)) return {};
+    const out = {};
+    if (typeof slot.id === 'string') out.id = slot.id;
+    if (slot.mirrors && typeof slot.mirrors === 'object' && !Array.isArray(slot.mirrors)) {
+      const m = {};
+      for (const [k, v] of Object.entries(slot.mirrors)) {
+        if (/^\d+,\d+$/.test(k) && (v === 0 || v === 1)) m[k] = v;
+      }
+      out.mirrors = m;
+    }
+    if (Number.isInteger(slot.moves) && slot.moves >= 0 && slot.moves < 100000) out.moves = slot.moves;
+    if (typeof slot.solved === 'boolean') out.solved = slot.solved;
+    return out;
+  }
+
+  function loadState() {
+    const raw = safeStorageGet(STATE_KEY);
+    if (!raw) return defaultState();
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || parsed.schemaVersion !== SCHEMA_VERSION) {
+        return defaultState();
+      }
+      const today = RayEngine.localDateKey();
+      const s = defaultState();
+      s.mode = parsed.mode === 'endless' ? 'endless' : 'daily';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(parsed.dailyDate) && parsed.dailyDate === today) {
+        s.dailyDate = parsed.dailyDate;
+        if (Array.isArray(parsed.dailySlots) && parsed.dailySlots.length === 3) {
+          s.dailySlots = parsed.dailySlots.map(sanitizeSlot);
+        }
+      }
+      if (Number.isInteger(parsed.dailyIndex) && parsed.dailyIndex >= 0 && parsed.dailyIndex <= 2) {
+        s.dailyIndex = parsed.dailyIndex;
+      }
+      if (typeof parsed.endlessSeed === 'string' && /^[A-Za-z0-9_-]{1,12}$/.test(parsed.endlessSeed)) {
+        s.endlessSeed = parsed.endlessSeed;
+      }
+      if (Number.isInteger(parsed.endlessLevel) && parsed.endlessLevel >= 1 && parsed.endlessLevel <= 9999) {
+        s.endlessLevel = parsed.endlessLevel;
+      }
+      s.endlessSlot = sanitizeSlot(parsed.endlessSlot);
+      return s;
+    } catch {
+      safeStorageRemove(STATE_KEY);
+      return defaultState();
+    }
+  }
+
+  let appState = loadState();
+  let puzzle = null;
+  let mirrorStates = {};
+  let undoStack = [];
+  let moves = 0;
+  let solved = false;
+  let hintKey = null;
+  let mirrorButtons = new Map();
+  let statusMessageKey = '';
+
+  // Support deep-link / share hash (#m=d&d=YYYY-MM-DD&i=0 or #m=e&s=SEED&l=LEVEL)
+  const linked = RayEngine.parseShareHash(location.hash);
+  if (linked) {
+    if (linked.mode === 'daily') {
+      appState.mode = 'daily';
+      if (linked.date) {
+        if (linked.date !== appState.dailyDate) {
+          appState.dailyDate = linked.date;
+          appState.dailySlots = [{}, {}, {}];
+        }
+      }
+      appState.dailyIndex = linked.index;
+    } else {
+      appState.mode = 'endless';
+      appState.endlessSeed = linked.runSeed;
+      appState.endlessLevel = linked.index;
+      appState.endlessSlot = {};
+    }
+  }
+
+  function saveState() {
+    appState.schemaVersion = SCHEMA_VERSION;
+    const slot = {
+      id: puzzle ? puzzle.id : '',
+      mirrors: Object.assign({}, mirrorStates),
+      moves,
+      solved
+    };
+    if (appState.mode === 'daily') {
+      appState.dailySlots[appState.dailyIndex] = slot;
+    } else {
+      appState.endlessSlot = slot;
+    }
+    safeStorageSet(STATE_KEY, JSON.stringify(appState));
+  }
+
+  // Expose safe reload check for installed-app manual updates (site.js)
+  window.__rayMirrorCanReload = () => !(!solved && moves > 0);
+
+  function loadCurrentPuzzle() {
+    hintKey = null;
+    undoStack = [];
+    statusMessageKey = '';
+    if (appState.mode === 'daily') {
+      puzzle = RayEngine.generatePuzzle({
+        mode: 'daily',
+        date: appState.dailyDate,
+        index: appState.dailyIndex
+      });
+    } else {
+      puzzle = RayEngine.generatePuzzle({
+        mode: 'endless',
+        runSeed: appState.endlessSeed,
+        index: appState.endlessLevel
+      });
+    }
+
+    const saved = appState.mode === 'daily'
+      ? appState.dailySlots[appState.dailyIndex]
+      : appState.endlessSlot;
+
+    mirrorStates = RayEngine.buildMirrorStateObj(puzzle, 'initial');
+    moves = 0;
+    solved = false;
+
+    if (saved && saved.id === puzzle.id && saved.mirrors) {
+      for (const k of Object.keys(mirrorStates)) {
+        if (saved.mirrors[k] === 0 || saved.mirrors[k] === 1) {
+          mirrorStates[k] = saved.mirrors[k];
+        }
+      }
+      moves = Number.isInteger(saved.moves) ? saved.moves : 0;
+      const tr = RayEngine.traceBeams(puzzle, mirrorStates);
+      solved = tr.allSolved;
+    }
+
+    buildBoardDOM();
+    renderDynamic();
+  }
+
+  function buildBoardDOM() {
+    const size = puzzle.size;
+    const board = el('board');
+    const under = el('boardUnder');
+    const mirrorLayer = el('mirrorLayer');
+
+    const vb = size * 100;
+    under.setAttribute('viewBox', `0 0 ${vb} ${vb}`);
+    el('boardOver').setAttribute('viewBox', `0 0 ${vb} ${vb}`);
+    under.replaceChildren();
+    mirrorLayer.replaceChildren();
+    mirrorButtons.clear();
+
+    mirrorLayer.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+    mirrorLayer.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+
+    const cellMap = new Map();
+    for (const cell of puzzle.cells) cellMap.set(RayEngine.keyOf(cell.r, cell.c), cell);
+
+    // Draw recessed architectural grid cells
+    const pad = 3.5;
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        under.appendChild(svgEl('rect', {
+          x: c * 100 + pad,
+          y: r * 100 + pad,
+          width: 100 - pad * 2,
+          height: 100 - pad * 2,
+          rx: 9,
+          fill: '#36342f',
+          stroke: '#434039',
+          'stroke-width': 1.2
+        }));
+        // Subtle architectural corner crosshair dot at interior cell intersections
+        if (r < size - 1 && c < size - 1) {
+          under.appendChild(svgEl('circle', {
+            cx: (c + 1) * 100,
+            cy: (r + 1) * 100,
+            r: 2.2,
+            fill: '#565249'
+          }));
+        }
+      }
+    }
+
+    // Draw static architectural objects (walls, splitters, emitters, receivers)
+    for (const cell of puzzle.cells) {
+      const cx = cell.c * 100 + 50;
+      const cy = cell.r * 100 + 50;
+
+      if (cell.type === 'wall') {
+        under.appendChild(svgEl('rect', {
+          x: cell.c * 100 + 13,
+          y: cell.r * 100 + 13,
+          width: 74,
+          height: 74,
+          rx: 10,
+          fill: '#545047',
+          stroke: '#6c665b',
+          'stroke-width': 2
+        }));
+        // Soft recessed top stone facet
+        under.appendChild(svgEl('rect', {
+          x: cell.c * 100 + 20,
+          y: cell.r * 100 + 19,
+          width: 60,
+          height: 54,
+          rx: 6,
+          fill: '#605b51'
+        }));
+      } else if (cell.type === 'splitter') {
+        // Beveled translucent crystal prism diamond
+        const pts = `${cx},${cy - 28} ${cx + 28},${cy} ${cx},${cy + 28} ${cx - 28},${cy}`;
+        under.appendChild(svgEl('polygon', {
+          points: pts,
+          fill: 'rgba(220, 228, 228, 0.16)',
+          stroke: '#c8d0cf',
+          'stroke-width': 2.6,
+          'stroke-linejoin': 'round'
+        }));
+        under.appendChild(svgEl('line', {
+          x1: cx - 14, y1: cy, x2: cx + 14, y2: cy,
+          stroke: 'rgba(232, 238, 238, 0.45)', 'stroke-width': 1.6
+        }));
+        under.appendChild(svgEl('line', {
+          x1: cx, y1: cy - 14, x2: cx, y2: cy + 14,
+          stroke: 'rgba(232, 238, 238, 0.45)', 'stroke-width': 1.6
+        }));
+        under.appendChild(svgEl('circle', {
+          cx, cy, r: 4.5, fill: '#dde4e3'
+        }));
+      } else if (cell.type === 'emitter') {
+        const pal = COLOR_STYLES[cell.color] || COLOR_STYLES.amber;
+        const d = RayEngine.DIRS[cell.dir];
+        const nozzleX = cx + d.dc * 20;
+        const nozzleY = cy + d.dr * 20;
+        // Housing base
+        under.appendChild(svgEl('circle', {
+          cx, cy, r: 24,
+          fill: '#47433b',
+          stroke: pal.outer,
+          'stroke-width': 3
+        }));
+        // Subtle directional notch on outer housing rim
+        under.appendChild(svgEl('line', {
+          x1: cx + d.dc * 12, y1: cy + d.dr * 12, x2: nozzleX, y2: nozzleY,
+          stroke: pal.outer,
+          'stroke-width': 6,
+          'stroke-linecap': 'round'
+        }));
+        under.appendChild(svgEl('circle', {
+          cx, cy, r: 9.5,
+          fill: pal.core
+        }));
+      } else if (cell.type === 'receiver') {
+        const pal = COLOR_STYLES[cell.color] || COLOR_STYLES.amber;
+        under.appendChild(svgEl('circle', {
+          cx, cy, r: 24,
+          fill: '#24231f',
+          stroke: pal.dim,
+          'stroke-width': 4,
+          'data-rec-ring': RayEngine.keyOf(cell.r, cell.c)
+        }));
+        under.appendChild(svgEl('circle', {
+          cx, cy, r: 13,
+          fill: 'none',
+          stroke: pal.outer,
+          'stroke-width': 2.2,
+          'stroke-dasharray': '5 4',
+          opacity: '0.68'
+        }));
+      }
+    }
+
+    // Interactive mirror layer (HTML buttons for reliable ≥44px touch, keyboard, and smooth pivot!)
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const k = RayEngine.keyOf(r, c);
+        const cell = cellMap.get(k);
+        if (cell && cell.type === 'mirror') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cell-mirror';
+          btn.dataset.r = String(r);
+          btn.dataset.c = String(c);
+          btn.dataset.state = String(mirrorStates[k] ?? cell.initial);
+          const blade = document.createElement('span');
+          blade.className = 'mirror-blade';
+          blade.setAttribute('aria-hidden', 'true');
+          btn.appendChild(blade);
+          btn.addEventListener('click', () => rotateMirror(r, c));
+          mirrorLayer.appendChild(btn);
+          mirrorButtons.set(k, btn);
+        } else {
+          const spacer = document.createElement('span');
+          spacer.className = 'cell-slot';
+          spacer.setAttribute('aria-hidden', 'true');
+          mirrorLayer.appendChild(spacer);
+        }
+      }
+    }
+
+    board.dataset.size = String(size);
+  }
+
+  function rotateMirror(r, c) {
+    if (!puzzle) return;
+    const k = RayEngine.keyOf(r, c);
+    if (!(k in mirrorStates)) return;
+
+    undoStack.push({
+      mirrors: Object.assign({}, mirrorStates),
+      moves
+    });
+    if (undoStack.length > 200) undoStack.shift();
+
+    mirrorStates[k] = mirrorStates[k] === 0 ? 1 : 0;
+    moves++;
+    if (hintKey === k) hintKey = null;
+    statusMessageKey = '';
+
+    const trace = RayEngine.traceBeams(puzzle, mirrorStates);
+    solved = trace.allSolved;
+    saveState();
+    renderDynamic(trace);
+  }
+
+  function undoMove() {
+    if (!undoStack.length) return;
+    const prev = undoStack.pop();
+    mirrorStates = prev.mirrors;
+    moves = prev.moves;
+    hintKey = null;
+    statusMessageKey = '';
+    const trace = RayEngine.traceBeams(puzzle, mirrorStates);
+    solved = trace.allSolved;
+    saveState();
+    renderDynamic(trace);
+  }
+
+  function resetPuzzle() {
+    if (!puzzle || moves === 0) return;
+    undoStack.push({
+      mirrors: Object.assign({}, mirrorStates),
+      moves
+    });
+    mirrorStates = RayEngine.buildMirrorStateObj(puzzle, 'initial');
+    moves = 0;
+    solved = false;
+    hintKey = null;
+    statusMessageKey = '';
+    saveState();
+    renderDynamic();
+  }
+
+  function showHint() {
+    if (!puzzle || solved) return;
+    const hint = RayEngine.pickHintMirror(puzzle, mirrorStates);
+    if (hint) {
+      hintKey = hint.key;
+      statusMessageKey = 'hintShown';
+      renderDynamic();
+    } else {
+      statusMessageKey = 'noHint';
+      renderDynamic();
+    }
+  }
+
+  function goNext() {
+    if (appState.mode === 'daily') {
+      if (appState.dailyIndex < 2) {
+        appState.dailyIndex++;
+        loadCurrentPuzzle();
+        saveState();
+        return;
+      }
+      // All 3 daily viewed -> move calmly to Endless
+      appState.mode = 'endless';
+      loadCurrentPuzzle();
+      saveState();
+      return;
+    }
+    appState.endlessLevel = Math.min(9999, appState.endlessLevel + 1);
+    appState.endlessSlot = {};
+    loadCurrentPuzzle();
+    saveState();
+  }
+
+  function switchMode(mode) {
+    if (appState.mode === mode) return;
+    appState.mode = mode;
+    el('shareBox').hidden = true;
+    loadCurrentPuzzle();
+    saveState();
+  }
+
+  function selectDaily(idx) {
+    if (appState.mode !== 'daily' || appState.dailyIndex === idx) return;
+    appState.dailyIndex = idx;
+    el('shareBox').hidden = true;
+    loadCurrentPuzzle();
+    saveState();
+  }
+
+  function buildShareUrl() {
+    const base = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/ray-mirror/'
+      : location.origin + location.pathname;
+    const hash = RayEngine.encodeShareHash({
+      mode: appState.mode,
+      date: appState.dailyDate,
+      index: appState.mode === 'daily' ? appState.dailyIndex : appState.endlessLevel,
+      runSeed: appState.endlessSeed
+    });
+    return base + hash;
+  }
+
+  async function sharePuzzle() {
+    const url = buildShareUrl();
+    const label = appState.mode === 'daily'
+      ? `${t('appTitle')} · ${appState.dailyDate} (${['I', 'II', 'III'][appState.dailyIndex]})`
+      : `${t('appTitle')} · Lv ${String(appState.endlessLevel).padStart(2, '0')}`;
+    const summary = solved
+      ? `${label} · ${moves}/${puzzle.par}`
+      : label;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: t('appTitle'), text: summary, url });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    const clip = navigator.clipboard;
+    if (clip && typeof clip.writeText === 'function') {
+      const copied = await clip.writeText(url).then(() => true).catch(() => false);
+      if (copied) {
+        el('shareBox').hidden = true;
+        showToast(t('copied'));
+        return;
+      }
+    }
+    // Safe manual fallback
+    const box = el('shareBox');
+    const input = el('shareInput');
+    input.value = url;
+    box.hidden = false;
+    input.focus();
+    input.select();
+  }
+
+  function renderDynamic(existingTrace) {
+    const trace = existingTrace || RayEngine.traceBeams(puzzle, mirrorStates);
+    const over = el('boardOver');
+    const board = el('board');
+    over.replaceChildren();
+
+    // Update SVG glow defs
+    const defs = svgEl('defs');
+    const glowFilter = svgEl('filter', {
+      id: 'beamGlow',
+      x: '-25%', y: '-25%', width: '150%', height: '150%'
+    });
+    glowFilter.appendChild(svgEl('feGaussianBlur', { stdDeviation: '4.5', result: 'blur' }));
+    defs.appendChild(glowFilter);
+    over.appendChild(defs);
+
+    // Draw beam halo layer first, then crisp core layer
+    for (const pass of ['halo', 'outer', 'core']) {
+      for (const seg of trace.segments) {
+        const pal = COLOR_STYLES[seg.color] || COLOR_STYLES.amber;
+        const x1 = seg.c1 * 100 + 50;
+        const y1 = seg.r1 * 100 + 50;
+        const x2 = seg.c2 * 100 + 50;
+        const y2 = seg.r2 * 100 + 50;
+        const attrs = {
+          x1, y1, x2, y2,
+          'stroke-linecap': 'round'
+        };
+        if (pass === 'halo') {
+          attrs.stroke = pal.glow;
+          attrs['stroke-width'] = 14;
+          attrs.opacity = solved ? '0.44' : '0.32';
+          attrs.filter = 'url(#beamGlow)';
+        } else if (pass === 'outer') {
+          attrs.stroke = pal.outer;
+          attrs['stroke-width'] = 6;
+          attrs.opacity = '0.94';
+        } else {
+          attrs.stroke = pal.core;
+          attrs['stroke-width'] = 2.4;
+          attrs.opacity = '0.95';
+        }
+        over.appendChild(svgEl('line', attrs));
+      }
+    }
+
+    // Draw subtle light nodes at splitters & stops, plus luminous receiver blooms
+    for (const cell of puzzle.cells) {
+      const k = RayEngine.keyOf(cell.r, cell.c);
+      const cx = cell.c * 100 + 50;
+      const cy = cell.r * 100 + 50;
+      if (cell.type === 'receiver') {
+        const pal = COLOR_STYLES[cell.color] || COLOR_STYLES.amber;
+        const isLit = trace.litReceivers.has(k);
+        const isWrong = trace.wrongReceivers.has(k);
+        const ring = el('boardUnder').querySelector(`[data-rec-ring="${k}"]`);
+        if (ring) {
+          ring.setAttribute('stroke', isLit ? pal.outer : isWrong ? '#a48379' : pal.dim);
+        }
+        if (isLit) {
+          over.appendChild(svgEl('circle', {
+            cx, cy, r: 28,
+            fill: pal.glow,
+            opacity: '0.28',
+            filter: 'url(#beamGlow)'
+          }));
+          over.appendChild(svgEl('circle', {
+            cx, cy, r: 16,
+            fill: pal.outer,
+            stroke: pal.core,
+            'stroke-width': 2.5
+          }));
+          over.appendChild(svgEl('circle', {
+            cx, cy, r: 7.5,
+            fill: pal.core
+          }));
+        } else if (isWrong) {
+          over.appendChild(svgEl('circle', {
+            cx, cy, r: 9,
+            fill: '#9e827a',
+            opacity: '0.7'
+          }));
+        }
+      } else if (cell.type === 'splitter' && trace.hitSplitters.has(k)) {
+        over.appendChild(svgEl('circle', {
+          cx, cy, r: 12,
+          fill: '#fff6de',
+          opacity: '0.45',
+          filter: 'url(#beamGlow)'
+        }));
+      }
+    }
+
+    // Update interactive mirror button states and accessible labels
+    for (const [k, btn] of mirrorButtons.entries()) {
+      const st = mirrorStates[k] ?? 0;
+      btn.dataset.state = String(st);
+      btn.dataset.hit = trace.hitMirrors.has(k) ? 'true' : 'false';
+      btn.dataset.hint = hintKey === k ? 'true' : 'false';
+      const symbol = st === 0 ? '/' : '\\';
+      btn.setAttribute('aria-label', `${Number(btn.dataset.r) + 1},${Number(btn.dataset.c) + 1} ${symbol}`);
+    }
+
+    // Update board solved state & metrics
+    board.dataset.solved = solved ? 'true' : 'false';
+    el('litCount').textContent = `${trace.litReceivers.size}/${trace.receiverCount}`;
+    el('moveCount').textContent = String(moves).padStart(2, '0');
+    el('parLabel').textContent = `/${String(puzzle.par).padStart(2, '0')}`;
+
+    // Mode tabs & stage dots
+    const isDaily = appState.mode === 'daily';
+    el('modeDaily').setAttribute('aria-selected', isDaily ? 'true' : 'false');
+    el('modeEndless').setAttribute('aria-selected', isDaily ? 'false' : 'true');
+    el('dailyDots').hidden = !isDaily;
+    el('stageLabel').hidden = isDaily;
+
+    let dailyAllDone = true;
+    for (let i = 0; i < 3; i++) {
+      const dot = el('daily' + i);
+      const slotSolved = Boolean(appState.dailySlots[i]?.solved);
+      if (!slotSolved) dailyAllDone = false;
+      dot.dataset.solved = slotSolved ? 'true' : 'false';
+      dot.setAttribute('aria-current', isDaily && appState.dailyIndex === i ? 'true' : 'false');
+    }
+    el('stageLabel').textContent = `Lv ${String(appState.endlessLevel).padStart(2, '0')}`;
+
+    // Action availability
+    el('undoBtn').disabled = undoStack.length === 0;
+    el('resetBtn').disabled = moves === 0;
+    el('hintBtn').disabled = solved;
+
+    // Status message & Next button (fixed row height avoids jitter)
+    const statusEl = el('statusText');
+    const nextBtn = el('nextBtn');
+    if (solved) {
+      statusEl.textContent = isDaily && dailyAllDone ? t('dailyDone') : t('solved');
+      nextBtn.hidden = false;
+    } else if (statusMessageKey) {
+      statusEl.textContent = t(statusMessageKey);
+      nextBtn.hidden = true;
+    } else {
+      statusEl.textContent = '';
+      nextBtn.hidden = true;
+    }
+  }
+
+  function translate() {
+    const code = currentLang();
+    const dict = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = dict.appTitle;
+    language.options[0].textContent = dict.auto;
+    language.value = langChoice || 'auto';
+    for (const id of ['language', 'help', 'close']) {
+      const node = el(id);
+      if (node) node.setAttribute('aria-label', dict[id]);
+    }
+    const shareClose = el('shareClose');
+    if (shareClose) shareClose.setAttribute('aria-label', dict.close);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (dict[key]) node.textContent = dict[key];
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'ray-mirror', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    renderVersionText();
+    if (puzzle) renderDynamic();
+  }
+
+  // Event bindings
+  language.onchange = () => {
+    langChoice = matchLanguage(language.value);
+    if (langChoice) safeStorageSet(LANG_KEY, langChoice);
+    else safeStorageRemove(LANG_KEY);
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => {
+    if (!langChoice) translate();
+  });
+
+  el('help').onclick = () => dialog.showModal();
+  el('modeDaily').onclick = () => switchMode('daily');
+  el('modeEndless').onclick = () => switchMode('endless');
+  el('daily0').onclick = () => selectDaily(0);
+  el('daily1').onclick = () => selectDaily(1);
+  el('daily2').onclick = () => selectDaily(2);
+  el('undoBtn').onclick = undoMove;
+  el('hintBtn').onclick = showHint;
+  el('resetBtn').onclick = resetPuzzle;
+  el('shareBtn').onclick = sharePuzzle;
+  el('nextBtn').onclick = goNext;
+  el('shareClose').onclick = () => { el('shareBox').hidden = true; };
+  el('errorReload').onclick = () => {
+    errorBanner.hidden = true;
+    appState = loadState();
+    translate();
+    loadCurrentPuzzle();
+  };
+  el('errorReset').onclick = () => {
+    safeStorageRemove(STATE_KEY);
+    appState = defaultState();
+    errorBanner.hidden = true;
+    loadCurrentPuzzle();
+  };
+
+  document.addEventListener('keydown', event => {
+    if (dialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'SELECT')) return;
+    const k = event.key.toLowerCase();
+    if (k === 'z') {
+      event.preventDefault();
+      undoMove();
+    } else if (k === 'h') {
+      event.preventDefault();
+      showHint();
+    } else if (k === 'r') {
+      event.preventDefault();
+      resetPuzzle();
+    } else if (event.key === '?') {
+      event.preventDefault();
+      dialog.showModal();
+    } else if (event.key === 'Escape' && !el('shareBox').hidden) {
+      el('shareBox').hidden = true;
+    }
+  });
+
+  // Initialize!
+  translate();
+  loadCurrentPuzzle();
+})();
+</script>
+</body>
+</html>
