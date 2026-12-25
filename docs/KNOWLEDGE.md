@@ -49,4 +49,5 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-> （初版已直接歸整至上列三層，目前為空。）
+- `2026-12-25`｜`v001 · Beta` 首發完成：建倉 `peterkuo/ray-mirror`、推送 `main`（`5ff68674`）、啟用 GitHub Pages（`status: built`）、入列公開目錄佇列（`id: 16`）並刷新 Local `webApps.html`；本機測試環境對 `peterkuo.github.io:443` 連線逾時，待外網／手機確認實站回應。
+- `2026-12-25`｜`[promote:global]` Edge Windows 無頭煙霧測試若啟動程序回傳 `exit 0` 並委派子程序，需輪詢 `userDataDir/DevToolsActivePort` 取得 CDP endpoint（已參考 `webapp-kit/tools/stability-smoke.mjs` 落實於專案 `tools/smoke.mjs`）。

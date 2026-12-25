@@ -37,16 +37,23 @@ node tools/preview.mjs
 （發布於 `webapp-kit` 執行：`node tools/publish-app.mjs ray-mirror --publish --queue`）
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 目標儲存庫：`peterkuo/ray-mirror`（公開，分支 `main` 根目錄部署 Pages）
+- 儲存庫：`https://github.com/peterkuo/ray-mirror`（公開，分支 `main` 根目錄部署 Pages，已設英文 About 與 Website）
 - 正式網址：`https://peterkuo.github.io/ray-mirror/`
-- 目前狀態：待本機提交與 `gh-throttle` 冷卻解除後完成建倉、推送與啟用 Pages。
+- 發布提交：`5ff68674fc1042e263073052e9e5b046182e260a`（`v001 · Beta`，`LOCAL == REMOTE`）
+- GitHub Pages 狀態：`status: built`、`error: null`、`https_enforced: true`（`updated_at: 2026-12-25T09:16:08Z`）
+- 公開目錄佇列：已透過 `publish-app.mjs ray-mirror --publish --queue` 入列（`directory_queue` `id: 16`、`status: pending`，待 `webApps` 專屬窗口批次 `flush`）
+- Local 測試清單：已登記至 `webapp-kit/webApps.html` 並執行 `--refresh`
+
+## 如何查核線上版本與本機待發布內容
+- `git rev-parse HEAD` 與 `git ls-remote origin refs/heads/main` 比對一致；本輪僅補記交接文件，未更動交付程式，維持 `v001 · Beta`。
+- 注意：本次執行環境透過 Node `fetch` 與 `curl -4` 連線 `peterkuo.github.io:443` 逾時（`api.github.com` 正常），故「Pages API 已 `built`」與「正式站 HTTP 實際開啟」分開記錄，待手機或外網環境點開核對。
 
 ## 已測項目與結果、實機待測項目
 - `node --test tools/verify.mjs`：22/22 通過（含 18 語系完整度、`offline.html` 白名單、SW 雙快取隔離、GoatCounter 隱私隔離、光學反射／分束／迴圈保護、每日 15 天×3 關與無盡 Lv 1–30 全有解驗證、分享 hash 往返）。
 - `webapp-kit/tools/stability-lint.mjs ray-mirror`：0 error(s), 0 warn(s)。
 - `webapp-kit/tools/stability-smoke.mjs ray-mirror`：5/5 gates 通過。
 - `node tools/smoke.mjs`（Edge headless CDP）：桌面 `1280×800` 與手機 `390×844` 零溢位、鏡片與按鈕 ≥ 44px、點擊旋轉／Hint／Reset／Undo、重整 `localStorage` 還原、每日 I–III 與無盡切換、分享鍵防呆、`de`/`ar` RTL 正常、Hint 導引過關並顯示 `Next`、`file://` 離線單檔開啟正常、0 `console.error`/`pageerror`。並已人工檢視 `desktop-daily1.png`、`desktop-daily3.png`、`mobile-daily1.png`、`mobile-solved.png` 與 `icons/app-192.png`。
-- 實機待測項目：iPhone Safari／主畫面版安全區與單手長時間握持手感、Android Chrome 安裝與橫向切換、轉正前 5 角色黑盒假人驗貨（Persona QA）。
+- 實機與外網待測項目：正式網址 `https://peterkuo.github.io/ray-mirror/` 外網 HTTP 開啟確認、iPhone Safari／主畫面版安全區與單手長時間握持手感、Android Chrome 安裝與橫向切換、轉正前 5 角色黑盒假人驗貨（Persona QA）。
 
 ## 已知限制與下一步
 - 轉正式版（移除 `Beta`）前須通過 `webapp-kit/docs/PERSONA-QA.md` 5 角色驗貨。
