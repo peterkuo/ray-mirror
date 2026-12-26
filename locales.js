@@ -55,7 +55,12 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "par": "Par",
+    "sharedBanner": "Shared puzzle",
+    "exitShared": "My progress",
+    "resetDone": "Board reset",
+    "guidePar": "Par is a reference goal, not a move limit—you can keep adjusting. Amber nodes are round and teal nodes are square."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -111,7 +116,12 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "par": "目標",
+    "sharedBanner": "分享題目",
+    "exitShared": "返回進度",
+    "resetDone": "已重設盤面",
+    "guidePar": "「目標」僅為參考步數，超過仍可繼續調整；暖光節點為圓形，青光節點為方形，方便色覺辨識。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -167,7 +177,12 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "par": "目标",
+    "sharedBanner": "分享题目",
+    "exitShared": "返回进度",
+    "resetDone": "已重设盘面",
+    "guidePar": "「目标」仅为参考步数，超过仍可继续调整；暖光节点为圆形，青光节点为方形，方便色觉辨识。"
   },
   "ja": {
     "name": "日本語",
@@ -223,7 +238,12 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "par": "目安",
+    "sharedBanner": "共有パズル",
+    "exitShared": "自分の進行へ",
+    "resetDone": "盤面をリセットしました",
+    "guidePar": "目安は参考手数であり上限ではありません。暖光は丸形、青光は四角形で色覚に配慮しています。"
   },
   "ko": {
     "name": "한국어",
@@ -279,7 +299,12 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "par": "목표",
+    "sharedBanner": "공유 퍼즐",
+    "exitShared": "내 진행으로",
+    "resetDone": "보드를 초기화했습니다",
+    "guidePar": "목표는 참고 횟수이며 제한이 아닙니다. 호박빛 노드는 원형, 청록 노드는 사각형으로 구분됩니다."
   },
   "es": {
     "name": "Español",
@@ -335,7 +360,12 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "par": "Meta",
+    "sharedBanner": "Reto compartido",
+    "exitShared": "Mi progreso",
+    "resetDone": "Tablero reiniciado",
+    "guidePar": "La meta es solo referencia, no un límite de movimientos. Los nodos ámbar son redondos y los turquesa cuadrados."
   },
   "pt": {
     "name": "Português",
@@ -391,7 +421,12 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "par": "Meta",
+    "sharedBanner": "Desafio partilhado",
+    "exitShared": "Meu progresso",
+    "resetDone": "Tabuleiro reiniciado",
+    "guidePar": "A meta é apenas referência, não um limite de jogadas. Os nós âmbar são redondos e os azul-petróleo quadrados."
   },
   "fr": {
     "name": "Français",
@@ -447,7 +482,12 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "par": "Objectif",
+    "sharedBanner": "Défi partagé",
+    "exitShared": "Ma progression",
+    "resetDone": "Plateau réinitialisé",
+    "guidePar": "L’objectif est indicatif, pas une limite de coups. Les nœuds ambre sont ronds et les bleu-vert sont carrés."
   },
   "de": {
     "name": "Deutsch",
@@ -503,7 +543,12 @@ const messages = {
     "checking": "Wird geprüft…",
     "latest": "Bereits aktuell.",
     "updated": "Die neue Version wird beim nächsten Öffnen verwendet.",
-    "updateFailed": "Update fehlgeschlagen. Verbindung prüfen und erneut versuchen."
+    "updateFailed": "Update fehlgeschlagen. Verbindung prüfen und erneut versuchen.",
+    "par": "Ziel",
+    "sharedBanner": "Geteiltes Rätsel",
+    "exitShared": "Mein Stand",
+    "resetDone": "Brett zurückgesetzt",
+    "guidePar": "Das Ziel ist nur ein Richtwert, kein Zuglimit. Bernsteinknoten sind rund und türkise Knoten sind quadratisch."
   },
   "it": {
     "name": "Italiano",
@@ -559,7 +604,12 @@ const messages = {
     "checking": "Controllo…",
     "latest": "È già aggiornata.",
     "updated": "La nuova versione sarà attiva al prossimo avvio.",
-    "updateFailed": "Aggiornamento non riuscito. Controlla la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Controlla la connessione e riprova.",
+    "par": "Obiettivo",
+    "sharedBanner": "Sfida condivisa",
+    "exitShared": "I miei progressi",
+    "resetDone": "Plancia reimpostata",
+    "guidePar": "L’obiettivo è indicativo, non un limite di mosse. I nodi ambra sono rotondi e quelli ottanio sono quadrati."
   },
   "ru": {
     "name": "Русский",
@@ -615,7 +665,12 @@ const messages = {
     "checking": "Проверка…",
     "latest": "Установлена последняя версия.",
     "updated": "Новая версия применится при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте соединение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте соединение и повторите попытку.",
+    "par": "Цель",
+    "sharedBanner": "Общая задача",
+    "exitShared": "Мой прогресс",
+    "resetDone": "Поле сброшено",
+    "guidePar": "Цель — лишь ориентир, а не лимит ходов. Янтарные узлы круглые, а бирюзовые — квадратные."
   },
   "tr": {
     "name": "Türkçe",
@@ -671,7 +726,12 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Uygulama zaten güncel.",
     "updated": "Yeni sürüm bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncellenemedi. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncellenemedi. Bağlantıyı kontrol edip tekrar deneyin.",
+    "par": "Hedef",
+    "sharedBanner": "Paylaşılan bulmaca",
+    "exitShared": "İlerlemem",
+    "resetDone": "Tahta sıfırlandı",
+    "guidePar": "Hedef yalnızca referanstır, hamle sınırı değildir. Kehribar düğümler yuvarlak, camgöbeği düğümler karedir."
   },
   "ar": {
     "name": "العربية",
@@ -727,7 +787,12 @@ const messages = {
     "checking": "جارٍ التحقق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبّق الإصدار الجديد عند الفتح التالي.",
-    "updateFailed": "تعذر التحديث. تحقق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذر التحديث. تحقق من الاتصال وحاول مجددًا.",
+    "par": "الهدف",
+    "sharedBanner": "لغز مشترك",
+    "exitShared": "تقدمي",
+    "resetDone": "تمت إعادة ضبط اللوحة",
+    "guidePar": "الهدف للمرجعية فقط وليس حداً للحركات. العقد الكهرمانية دائرية والزرقاء المخضرة مربعة لسهولة التمييز."
   },
   "hi": {
     "name": "हिन्दी",
@@ -783,7 +848,12 @@ const messages = {
     "checking": "जाँच हो रही है…",
     "latest": "पहले से नवीनतम संस्करण है।",
     "updated": "नया संस्करण अगली बार खोलने पर लागू होगा।",
-    "updateFailed": "अपडेट नहीं हो सका। कनेक्शन जाँचकर फिर कोशिश करें।"
+    "updateFailed": "अपडेट नहीं हो सका। कनेक्शन जाँचकर फिर कोशिश करें।",
+    "par": "लक्ष्य",
+    "sharedBanner": "साझा पहेली",
+    "exitShared": "मेरी प्रगति",
+    "resetDone": "बोर्ड रीसेट किया गया",
+    "guidePar": "लक्ष्य केवल संदर्भ है, चाल की सीमा नहीं। अंबर नोड गोल हैं और टील नोड चौकोर हैं।"
   },
   "bn": {
     "name": "বাংলা",
@@ -839,7 +909,12 @@ const messages = {
     "checking": "পরীক্ষা হচ্ছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "par": "লক্ষ্য",
+    "sharedBanner": "শেয়ার করা ধাঁধা",
+    "exitShared": "আমার অগ্রগতি",
+    "resetDone": "বোর্ড রিসেট হয়েছে",
+    "guidePar": "লক্ষ্য কেবল রেফারেন্স, চালের সীমা নয়। অ্যাম্বার নোড গোলাকার এবং টিল নোড বর্গাকার।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -895,7 +970,12 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Sudah versi terbaru.",
     "updated": "Versi baru berlaku saat aplikasi dibuka berikutnya.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi lalu coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi lalu coba lagi.",
+    "par": "Target",
+    "sharedBanner": "Teka-teki bersama",
+    "exitShared": "Progres saya",
+    "resetDone": "Papan direset",
+    "guidePar": "Target hanyalah acuan, bukan batas langkah. Simpul kuning berbentuk bulat dan simpul biru kehijauan berbentuk kotak."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -951,7 +1031,12 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng bản mới nhất.",
     "updated": "Phiên bản mới sẽ áp dụng ở lần mở tiếp theo.",
-    "updateFailed": "Cập nhật thất bại. Kiểm tra kết nối và thử lại."
+    "updateFailed": "Cập nhật thất bại. Kiểm tra kết nối và thử lại.",
+    "par": "Mục tiêu",
+    "sharedBanner": "Câu đố chia sẻ",
+    "exitShared": "Tiến độ của tôi",
+    "resetDone": "Đã đặt lại bàn chơi",
+    "guidePar": "Mục tiêu chỉ mang tính tham khảo, không giới hạn lượt. Nút hổ phách hình tròn và nút xanh ngọc hình vuông."
   },
   "th": {
     "name": "ไทย",
@@ -1007,7 +1092,12 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "par": "เป้าหมาย",
+    "sharedBanner": "ปริศนาที่แชร์",
+    "exitShared": "ความคืบหน้าของฉัน",
+    "resetDone": "รีเซ็ตกระดานแล้ว",
+    "guidePar": "เป้าหมายเป็นเพียงจำนวนอ้างอิง ไม่ใช่ข้อจำกัดจำนวนครั้ง โหนดสีอำพันเป็นทรงกลมและโหนดสีเขียวน้ำทะเลเป็นทรงสี่เหลี่ยม"
   }
 };
 

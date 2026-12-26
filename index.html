@@ -31,10 +31,9 @@
     <header>
       <div class="brand">
         <strong id="appTitle" data-text="appTitle">Ray Mirror</strong>
-        <small id="version" dir="ltr">v001 · Beta <span class="byline">by TaiOne</span></small>
+        <small id="version" dir="ltr">v002 · Beta <span class="byline">by TaiOne</span></small>
       </div>
       <div class="header-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -52,6 +51,11 @@
         </div>
         <span id="stageLabel" class="stage-label" dir="ltr" hidden>Lv 01</span>
       </div>
+    </div>
+
+    <div id="sharedBanner" class="shared-banner" hidden>
+      <span id="sharedLabel" class="shared-label"></span>
+      <button id="exitSharedBtn" type="button" class="exit-shared-btn" data-text="exitShared">My progress</button>
     </div>
 
     <div id="errorBanner" class="error-banner" role="alert" hidden>
@@ -74,7 +78,9 @@
       <div class="metrics" dir="ltr">
         <span class="metric"><span class="metric-label" data-text="lit">Lit</span> <output id="litCount">0/1</output></span>
         <span class="metric-sep" aria-hidden="true">·</span>
-        <span class="metric"><span class="metric-label" data-text="moves">Moves</span> <output id="moveCount">00</output><span id="parLabel" class="par-label">/03</span></span>
+        <span class="metric"><span class="metric-label" data-text="moves">Moves</span> <output id="moveCount">00</output></span>
+        <span class="metric-sep" aria-hidden="true">·</span>
+        <span class="metric"><span class="metric-label" data-text="par">Par</span> <output id="parLabel" class="par-label">03</output></span>
       </div>
       <div class="status-right">
         <span id="statusText" class="status-text" role="status" aria-live="polite"></span>
@@ -113,17 +119,25 @@
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual">
+    <span id="toastText"></span>
+    <button id="toastAction" type="button" class="toast-action" hidden></button>
+  </div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="dialog-lang">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
     <h3 data-text="guideIntroTitle">How to play</h3>
     <p data-text="guideIntro1">Tap any 45° mirror to flip between / and \ and guide the soft beam into every matching receiver.</p>
     <p data-text="guideIntro2">Stone pillars block light. Glass diamond prisms split a beam left and right. Dual-color stages require matching amber and teal rays.</p>
     <p data-text="guideIntro3">Daily gives 3 new puzzles every day. Endless ramps smoothly and saves your board on this device so you can stop anytime.</p>
+    <p data-text="guidePar">Par is a reference goal, not a move limit—you can keep adjusting. Amber nodes are round and teal nodes are square.</p>
     <p class="keys-note" data-text="guideKeys">Keys: Tab to focus a mirror, Enter or Space to rotate, Z undo, H hint, R reset, Esc close, ? help.</p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>

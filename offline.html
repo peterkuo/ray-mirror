@@ -127,10 +127,26 @@ button:disabled { opacity: 0.42; cursor: default; }
 
 #language {
   min-width: max(7.4rem, 112px);
-  max-width: 8.8rem;
-  font-size: 0.86rem;
+  max-width: 11rem;
+  font-size: 0.88rem;
   white-space: nowrap;
-  padding-inline: 8px;
+  padding-inline: 10px;
+}
+.dialog-lang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.dialog-lang label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 #help {
   width: var(--tap-min);
@@ -228,6 +244,35 @@ button:disabled { opacity: 0.42; cursor: default; }
   text-align: center;
 }
 
+/* Shared puzzle preview banner */
+.shared-banner {
+  background: var(--accent-soft);
+  border: 1px solid rgba(138, 91, 33, 0.28);
+  border-radius: var(--radius);
+  padding: 6px 10px 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+.shared-banner[hidden] { display: none; }
+.shared-label {
+  font-weight: 500;
+  color: var(--accent);
+}
+.exit-shared-btn {
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
 /* Error rescue banner */
 .error-banner {
   background: var(--surface);
@@ -319,6 +364,9 @@ button:disabled { opacity: 0.42; cursor: default; }
 }
 .cell-mirror:hover:not(:disabled) { background: rgba(255, 250, 240, 0.055); }
 .cell-mirror:active:not(:disabled) { transform: scale(0.95); }
+.board[data-solved="true"] .cell-mirror { cursor: default; }
+.board[data-solved="true"] .cell-mirror:hover:not(:disabled) { background: transparent; }
+.board[data-solved="true"] .cell-mirror:active:not(:disabled) { transform: none; }
 .cell-mirror:focus-visible {
   outline: 2.5px solid #f0bc62;
   outline-offset: -3px;
@@ -367,9 +415,10 @@ button:disabled { opacity: 0.42; cursor: default; }
 /* Status & metrics row (reserved height to eliminate vertical shift!) */
 .status-strip {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px 10px;
   min-height: 44px;
   padding-inline: 2px;
 }
@@ -392,8 +441,9 @@ button:disabled { opacity: 0.42; cursor: default; }
   min-width: 2ch;
   display: inline-block;
 }
-.par-label {
-  font-size: 0.82rem;
+.metric output.par-label {
+  font-size: 0.9rem;
+  font-weight: 500;
   color: var(--muted);
 }
 .metric-sep { color: var(--line); }
@@ -403,6 +453,7 @@ button:disabled { opacity: 0.42; cursor: default; }
   align-items: center;
   gap: 8px;
   min-width: 0;
+  margin-inline-start: auto;
 }
 .status-text {
   font-size: 0.86rem;
@@ -490,30 +541,52 @@ button:disabled { opacity: 0.42; cursor: default; }
   font-size: 1.2rem;
 }
 
-/* Fixed non-shifting Toast */
+/* Fixed non-shifting Top Layer Toast (R098) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 14px));
+  inset: auto auto max(20px, calc(env(safe-area-inset-bottom, 0px) + 14px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%) translateY(8px);
   background: #2c2b28;
   color: #f7f4ee;
-  padding: 9px 16px;
+  padding: 8px 15px;
   border-radius: 999px;
   font-size: 0.86rem;
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   pointer-events: none;
   opacity: 0;
   transition: opacity 180ms ease, transform 180ms ease;
   z-index: 40;
-  max-width: min(90vw, 24rem);
+  max-width: min(92vw, 26rem);
   text-align: center;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
+.toast:popover-open,
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+.toast.has-action {
+  pointer-events: auto;
+  padding-inline-end: 8px;
+}
+.toast-action {
+  min-width: auto;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #eadec9;
+  color: #2c2b28;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.toast-action:hover:not(:disabled) { background: #f6eedf; }
+.toast-action[hidden] { display: none; }
 
 /* Help dialog */
 dialog {
@@ -626,6 +699,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
   .status-strip { grid-area: status; flex-direction: column; align-items: flex-start; gap: 6px; }
   .controls { grid-area: controls; grid-template-columns: repeat(2, 1fr); }
   .share-box { grid-column: 1 / -1; }
+  .shared-banner { grid-column: 1 / -1; }
   .error-banner { grid-column: 1 / -1; }
 }
 
@@ -650,10 +724,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
     <header>
       <div class="brand">
         <strong id="appTitle" data-text="appTitle">Ray Mirror</strong>
-        <small id="version" dir="ltr">v001 · Beta <span class="byline">by TaiOne</span></small>
+        <small id="version" dir="ltr">v002 · Beta <span class="byline">by TaiOne</span></small>
       </div>
       <div class="header-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -671,6 +744,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
         </div>
         <span id="stageLabel" class="stage-label" dir="ltr" hidden>Lv 01</span>
       </div>
+    </div>
+
+    <div id="sharedBanner" class="shared-banner" hidden>
+      <span id="sharedLabel" class="shared-label"></span>
+      <button id="exitSharedBtn" type="button" class="exit-shared-btn" data-text="exitShared">My progress</button>
     </div>
 
     <div id="errorBanner" class="error-banner" role="alert" hidden>
@@ -693,7 +771,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
       <div class="metrics" dir="ltr">
         <span class="metric"><span class="metric-label" data-text="lit">Lit</span> <output id="litCount">0/1</output></span>
         <span class="metric-sep" aria-hidden="true">·</span>
-        <span class="metric"><span class="metric-label" data-text="moves">Moves</span> <output id="moveCount">00</output><span id="parLabel" class="par-label">/03</span></span>
+        <span class="metric"><span class="metric-label" data-text="moves">Moves</span> <output id="moveCount">00</output></span>
+        <span class="metric-sep" aria-hidden="true">·</span>
+        <span class="metric"><span class="metric-label" data-text="par">Par</span> <output id="parLabel" class="par-label">03</output></span>
       </div>
       <div class="status-right">
         <span id="statusText" class="status-text" role="status" aria-live="polite"></span>
@@ -732,17 +812,25 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8rem; }
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual">
+    <span id="toastText"></span>
+    <button id="toastAction" type="button" class="toast-action" hidden></button>
+  </div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <div class="dialog-lang">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
     <h3 data-text="guideIntroTitle">How to play</h3>
     <p data-text="guideIntro1">Tap any 45° mirror to flip between / and \ and guide the soft beam into every matching receiver.</p>
     <p data-text="guideIntro2">Stone pillars block light. Glass diamond prisms split a beam left and right. Dual-color stages require matching amber and teal rays.</p>
     <p data-text="guideIntro3">Daily gives 3 new puzzles every day. Endless ramps smoothly and saves your board on this device so you can stop anytime.</p>
+    <p data-text="guidePar">Par is a reference goal, not a move limit—you can keep adjusting. Amber nodes are round and teal nodes are square.</p>
     <p class="keys-note" data-text="guideKeys">Keys: Tab to focus a mirror, Enter or Space to rotate, Z undo, H hint, R reset, Esc close, ? help.</p>
     <p data-text="fixedVersion"></p>
     <footer>
@@ -775,7 +863,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -835,7 +923,12 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "par": "Par",
+    "sharedBanner": "Shared puzzle",
+    "exitShared": "My progress",
+    "resetDone": "Board reset",
+    "guidePar": "Par is a reference goal, not a move limit—you can keep adjusting. Amber nodes are round and teal nodes are square."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -891,7 +984,12 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "par": "目標",
+    "sharedBanner": "分享題目",
+    "exitShared": "返回進度",
+    "resetDone": "已重設盤面",
+    "guidePar": "「目標」僅為參考步數，超過仍可繼續調整；暖光節點為圓形，青光節點為方形，方便色覺辨識。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -947,7 +1045,12 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "par": "目标",
+    "sharedBanner": "分享题目",
+    "exitShared": "返回进度",
+    "resetDone": "已重设盘面",
+    "guidePar": "「目标」仅为参考步数，超过仍可继续调整；暖光节点为圆形，青光节点为方形，方便色觉辨识。"
   },
   "ja": {
     "name": "日本語",
@@ -1003,7 +1106,12 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "par": "目安",
+    "sharedBanner": "共有パズル",
+    "exitShared": "自分の進行へ",
+    "resetDone": "盤面をリセットしました",
+    "guidePar": "目安は参考手数であり上限ではありません。暖光は丸形、青光は四角形で色覚に配慮しています。"
   },
   "ko": {
     "name": "한국어",
@@ -1059,7 +1167,12 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "par": "목표",
+    "sharedBanner": "공유 퍼즐",
+    "exitShared": "내 진행으로",
+    "resetDone": "보드를 초기화했습니다",
+    "guidePar": "목표는 참고 횟수이며 제한이 아닙니다. 호박빛 노드는 원형, 청록 노드는 사각형으로 구분됩니다."
   },
   "es": {
     "name": "Español",
@@ -1115,7 +1228,12 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "par": "Meta",
+    "sharedBanner": "Reto compartido",
+    "exitShared": "Mi progreso",
+    "resetDone": "Tablero reiniciado",
+    "guidePar": "La meta es solo referencia, no un límite de movimientos. Los nodos ámbar son redondos y los turquesa cuadrados."
   },
   "pt": {
     "name": "Português",
@@ -1171,7 +1289,12 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "par": "Meta",
+    "sharedBanner": "Desafio partilhado",
+    "exitShared": "Meu progresso",
+    "resetDone": "Tabuleiro reiniciado",
+    "guidePar": "A meta é apenas referência, não um limite de jogadas. Os nós âmbar são redondos e os azul-petróleo quadrados."
   },
   "fr": {
     "name": "Français",
@@ -1227,7 +1350,12 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "par": "Objectif",
+    "sharedBanner": "Défi partagé",
+    "exitShared": "Ma progression",
+    "resetDone": "Plateau réinitialisé",
+    "guidePar": "L’objectif est indicatif, pas une limite de coups. Les nœuds ambre sont ronds et les bleu-vert sont carrés."
   },
   "de": {
     "name": "Deutsch",
@@ -1283,7 +1411,12 @@ const messages = {
     "checking": "Wird geprüft…",
     "latest": "Bereits aktuell.",
     "updated": "Die neue Version wird beim nächsten Öffnen verwendet.",
-    "updateFailed": "Update fehlgeschlagen. Verbindung prüfen und erneut versuchen."
+    "updateFailed": "Update fehlgeschlagen. Verbindung prüfen und erneut versuchen.",
+    "par": "Ziel",
+    "sharedBanner": "Geteiltes Rätsel",
+    "exitShared": "Mein Stand",
+    "resetDone": "Brett zurückgesetzt",
+    "guidePar": "Das Ziel ist nur ein Richtwert, kein Zuglimit. Bernsteinknoten sind rund und türkise Knoten sind quadratisch."
   },
   "it": {
     "name": "Italiano",
@@ -1339,7 +1472,12 @@ const messages = {
     "checking": "Controllo…",
     "latest": "È già aggiornata.",
     "updated": "La nuova versione sarà attiva al prossimo avvio.",
-    "updateFailed": "Aggiornamento non riuscito. Controlla la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Controlla la connessione e riprova.",
+    "par": "Obiettivo",
+    "sharedBanner": "Sfida condivisa",
+    "exitShared": "I miei progressi",
+    "resetDone": "Plancia reimpostata",
+    "guidePar": "L’obiettivo è indicativo, non un limite di mosse. I nodi ambra sono rotondi e quelli ottanio sono quadrati."
   },
   "ru": {
     "name": "Русский",
@@ -1395,7 +1533,12 @@ const messages = {
     "checking": "Проверка…",
     "latest": "Установлена последняя версия.",
     "updated": "Новая версия применится при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте соединение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте соединение и повторите попытку.",
+    "par": "Цель",
+    "sharedBanner": "Общая задача",
+    "exitShared": "Мой прогресс",
+    "resetDone": "Поле сброшено",
+    "guidePar": "Цель — лишь ориентир, а не лимит ходов. Янтарные узлы круглые, а бирюзовые — квадратные."
   },
   "tr": {
     "name": "Türkçe",
@@ -1451,7 +1594,12 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Uygulama zaten güncel.",
     "updated": "Yeni sürüm bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncellenemedi. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncellenemedi. Bağlantıyı kontrol edip tekrar deneyin.",
+    "par": "Hedef",
+    "sharedBanner": "Paylaşılan bulmaca",
+    "exitShared": "İlerlemem",
+    "resetDone": "Tahta sıfırlandı",
+    "guidePar": "Hedef yalnızca referanstır, hamle sınırı değildir. Kehribar düğümler yuvarlak, camgöbeği düğümler karedir."
   },
   "ar": {
     "name": "العربية",
@@ -1507,7 +1655,12 @@ const messages = {
     "checking": "جارٍ التحقق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبّق الإصدار الجديد عند الفتح التالي.",
-    "updateFailed": "تعذر التحديث. تحقق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذر التحديث. تحقق من الاتصال وحاول مجددًا.",
+    "par": "الهدف",
+    "sharedBanner": "لغز مشترك",
+    "exitShared": "تقدمي",
+    "resetDone": "تمت إعادة ضبط اللوحة",
+    "guidePar": "الهدف للمرجعية فقط وليس حداً للحركات. العقد الكهرمانية دائرية والزرقاء المخضرة مربعة لسهولة التمييز."
   },
   "hi": {
     "name": "हिन्दी",
@@ -1563,7 +1716,12 @@ const messages = {
     "checking": "जाँच हो रही है…",
     "latest": "पहले से नवीनतम संस्करण है।",
     "updated": "नया संस्करण अगली बार खोलने पर लागू होगा।",
-    "updateFailed": "अपडेट नहीं हो सका। कनेक्शन जाँचकर फिर कोशिश करें।"
+    "updateFailed": "अपडेट नहीं हो सका। कनेक्शन जाँचकर फिर कोशिश करें।",
+    "par": "लक्ष्य",
+    "sharedBanner": "साझा पहेली",
+    "exitShared": "मेरी प्रगति",
+    "resetDone": "बोर्ड रीसेट किया गया",
+    "guidePar": "लक्ष्य केवल संदर्भ है, चाल की सीमा नहीं। अंबर नोड गोल हैं और टील नोड चौकोर हैं।"
   },
   "bn": {
     "name": "বাংলা",
@@ -1619,7 +1777,12 @@ const messages = {
     "checking": "পরীক্ষা হচ্ছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "par": "লক্ষ্য",
+    "sharedBanner": "শেয়ার করা ধাঁধা",
+    "exitShared": "আমার অগ্রগতি",
+    "resetDone": "বোর্ড রিসেট হয়েছে",
+    "guidePar": "লক্ষ্য কেবল রেফারেন্স, চালের সীমা নয়। অ্যাম্বার নোড গোলাকার এবং টিল নোড বর্গাকার।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1675,7 +1838,12 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Sudah versi terbaru.",
     "updated": "Versi baru berlaku saat aplikasi dibuka berikutnya.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi lalu coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi lalu coba lagi.",
+    "par": "Target",
+    "sharedBanner": "Teka-teki bersama",
+    "exitShared": "Progres saya",
+    "resetDone": "Papan direset",
+    "guidePar": "Target hanyalah acuan, bukan batas langkah. Simpul kuning berbentuk bulat dan simpul biru kehijauan berbentuk kotak."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1731,7 +1899,12 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng bản mới nhất.",
     "updated": "Phiên bản mới sẽ áp dụng ở lần mở tiếp theo.",
-    "updateFailed": "Cập nhật thất bại. Kiểm tra kết nối và thử lại."
+    "updateFailed": "Cập nhật thất bại. Kiểm tra kết nối và thử lại.",
+    "par": "Mục tiêu",
+    "sharedBanner": "Câu đố chia sẻ",
+    "exitShared": "Tiến độ của tôi",
+    "resetDone": "Đã đặt lại bàn chơi",
+    "guidePar": "Mục tiêu chỉ mang tính tham khảo, không giới hạn lượt. Nút hổ phách hình tròn và nút xanh ngọc hình vuông."
   },
   "th": {
     "name": "ไทย",
@@ -1787,7 +1960,12 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "par": "เป้าหมาย",
+    "sharedBanner": "ปริศนาที่แชร์",
+    "exitShared": "ความคืบหน้าของฉัน",
+    "resetDone": "รีเซ็ตกระดานแล้ว",
+    "guidePar": "เป้าหมายเป็นเพียงจำนวนอ้างอิง ไม่ใช่ข้อจำกัดจำนวนครั้ง โหนดสีอำพันเป็นทรงกลมและโหนดสีเขียวน้ำทะเลเป็นทรงสี่เหลี่ยม"
   }
 };
 
@@ -2548,7 +2726,10 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   const dialog = document.querySelector('dialog');
   const errorBanner = el('errorBanner');
   const toastEl = el('toast');
+  const toastTextEl = el('toastText');
+  const toastActionEl = el('toastAction');
   let toastTimer = null;
+  let toastActionHandler = null;
 
   // Global error rescue hatch (no silent white screens)
   function showErrorRescue() {
@@ -2603,16 +2784,47 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     return messages[code]?.[key] ?? messages.en[key] ?? key;
   }
 
-  function showToast(text) {
+  function hideToast() {
     if (!toastEl) return;
-    toastEl.textContent = text;
-    toastEl.setAttribute('aria-hidden', 'false');
+    clearTimeout(toastTimer);
+    toastActionHandler = null;
+    toastEl.classList.remove('show', 'has-action');
+    if (toastActionEl) toastActionEl.hidden = true;
+    if (typeof toastEl.hidePopover === 'function') {
+      try {
+        if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+      } catch {}
+    }
+  }
+
+  function showToast(text, options = {}) {
+    if (!toastEl) return;
+    if (toastTextEl) toastTextEl.textContent = text;
+    else toastEl.textContent = text;
+
+    const hasAction = Boolean(options.actionLabel && typeof options.onAction === 'function' && toastActionEl);
+    toastActionHandler = hasAction ? options.onAction : null;
+    if (toastActionEl) {
+      toastActionEl.textContent = hasAction ? options.actionLabel : '';
+      toastActionEl.hidden = !hasAction;
+    }
+    toastEl.classList.toggle('has-action', hasAction);
+    if (typeof toastEl.showPopover === 'function') {
+      try {
+        if (!toastEl.matches(':popover-open')) toastEl.showPopover();
+      } catch {}
+    }
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastEl.classList.remove('show');
-      toastEl.setAttribute('aria-hidden', 'true');
-    }, 1800);
+    toastTimer = setTimeout(hideToast, options.duration || (hasAction ? 4200 : 1800));
+  }
+
+  if (toastActionEl) {
+    toastActionEl.onclick = () => {
+      const fn = toastActionHandler;
+      hideToast();
+      if (typeof fn === 'function') fn();
+    };
   }
 
   // Persistent app state with schemaVersion & corrupt JSON self-healing
@@ -2680,6 +2892,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   let appState = loadState();
+  let sharedSession = null;
   let puzzle = null;
   let mirrorStates = {};
   let undoStack = [];
@@ -2690,26 +2903,33 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   let statusMessageKey = '';
 
   // Support deep-link / share hash (#m=d&d=YYYY-MM-DD&i=0 or #m=e&s=SEED&l=LEVEL)
-  const linked = RayEngine.parseShareHash(location.hash);
-  if (linked) {
-    if (linked.mode === 'daily') {
-      appState.mode = 'daily';
-      if (linked.date) {
-        if (linked.date !== appState.dailyDate) {
-          appState.dailyDate = linked.date;
-          appState.dailySlots = [{}, {}, {}];
-        }
-      }
-      appState.dailyIndex = linked.index;
-    } else {
-      appState.mode = 'endless';
-      appState.endlessSeed = linked.runSeed;
-      appState.endlessLevel = linked.index;
-      appState.endlessSlot = {};
+  // Isolated preview session: never overwrites local progress, and clears #hash to prevent reload rollback.
+  function applyShareHash(hashStr) {
+    const linked = RayEngine.parseShareHash(hashStr);
+    if (!linked) return false;
+    sharedSession = {
+      mode: linked.mode,
+      date: linked.date || RayEngine.localDateKey(),
+      index: linked.index,
+      runSeed: linked.runSeed || '1001'
+    };
+    if (location.protocol !== 'file:' && location.hash) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch {}
     }
+    return true;
   }
+  applyShareHash(location.hash);
+  window.addEventListener('hashchange', () => {
+    if (applyShareHash(location.hash)) {
+      el('shareBox').hidden = true;
+      loadCurrentPuzzle();
+    }
+  });
 
   function saveState() {
+    if (sharedSession) return;
     appState.schemaVersion = SCHEMA_VERSION;
     const slot = {
       id: puzzle ? puzzle.id : '',
@@ -2732,23 +2952,30 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     hintKey = null;
     undoStack = [];
     statusMessageKey = '';
-    if (appState.mode === 'daily') {
+    const active = sharedSession || {
+      mode: appState.mode,
+      date: appState.dailyDate,
+      index: appState.mode === 'daily' ? appState.dailyIndex : appState.endlessLevel,
+      runSeed: appState.endlessSeed
+    };
+
+    if (active.mode === 'daily') {
       puzzle = RayEngine.generatePuzzle({
         mode: 'daily',
-        date: appState.dailyDate,
-        index: appState.dailyIndex
+        date: active.date,
+        index: active.index
       });
     } else {
       puzzle = RayEngine.generatePuzzle({
         mode: 'endless',
-        runSeed: appState.endlessSeed,
-        index: appState.endlessLevel
+        runSeed: active.runSeed,
+        index: active.index
       });
     }
 
-    const saved = appState.mode === 'daily'
-      ? appState.dailySlots[appState.dailyIndex]
-      : appState.endlessSlot;
+    const saved = sharedSession
+      ? null
+      : (appState.mode === 'daily' ? appState.dailySlots[appState.dailyIndex] : appState.endlessSlot);
 
     mirrorStates = RayEngine.buildMirrorStateObj(puzzle, 'initial');
     moves = 0;
@@ -2865,41 +3092,79 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
         const d = RayEngine.DIRS[cell.dir];
         const nozzleX = cx + d.dc * 20;
         const nozzleY = cy + d.dr * 20;
-        // Housing base
-        under.appendChild(svgEl('circle', {
-          cx, cy, r: 24,
-          fill: '#47433b',
-          stroke: pal.outer,
-          'stroke-width': 3
-        }));
-        // Subtle directional notch on outer housing rim
-        under.appendChild(svgEl('line', {
-          x1: cx + d.dc * 12, y1: cy + d.dr * 12, x2: nozzleX, y2: nozzleY,
-          stroke: pal.outer,
-          'stroke-width': 6,
-          'stroke-linecap': 'round'
-        }));
-        under.appendChild(svgEl('circle', {
-          cx, cy, r: 9.5,
-          fill: pal.core
-        }));
+        if (cell.color === 'teal') {
+          // Square-chamfer housing for teal (colorblind-safe shape distinction)
+          under.appendChild(svgEl('rect', {
+            x: cx - 23, y: cy - 23, width: 46, height: 46, rx: 8,
+            fill: '#47433b',
+            stroke: pal.outer,
+            'stroke-width': 3
+          }));
+          under.appendChild(svgEl('line', {
+            x1: cx + d.dc * 12, y1: cy + d.dr * 12, x2: nozzleX, y2: nozzleY,
+            stroke: pal.outer,
+            'stroke-width': 6,
+            'stroke-linecap': 'round'
+          }));
+          under.appendChild(svgEl('polygon', {
+            points: `${cx},${cy - 10} ${cx + 10},${cy} ${cx},${cy + 10} ${cx - 10},${cy}`,
+            fill: pal.core
+          }));
+        } else {
+          // Round housing base for amber
+          under.appendChild(svgEl('circle', {
+            cx, cy, r: 24,
+            fill: '#47433b',
+            stroke: pal.outer,
+            'stroke-width': 3
+          }));
+          under.appendChild(svgEl('line', {
+            x1: cx + d.dc * 12, y1: cy + d.dr * 12, x2: nozzleX, y2: nozzleY,
+            stroke: pal.outer,
+            'stroke-width': 6,
+            'stroke-linecap': 'round'
+          }));
+          under.appendChild(svgEl('circle', {
+            cx, cy, r: 9.5,
+            fill: pal.core
+          }));
+        }
       } else if (cell.type === 'receiver') {
         const pal = COLOR_STYLES[cell.color] || COLOR_STYLES.amber;
-        under.appendChild(svgEl('circle', {
-          cx, cy, r: 24,
-          fill: '#24231f',
-          stroke: pal.dim,
-          'stroke-width': 4,
-          'data-rec-ring': RayEngine.keyOf(cell.r, cell.c)
-        }));
-        under.appendChild(svgEl('circle', {
-          cx, cy, r: 13,
-          fill: 'none',
-          stroke: pal.outer,
-          'stroke-width': 2.2,
-          'stroke-dasharray': '5 4',
-          opacity: '0.68'
-        }));
+        if (cell.color === 'teal') {
+          // Rounded square ring for teal receiver
+          under.appendChild(svgEl('rect', {
+            x: cx - 23, y: cy - 23, width: 46, height: 46, rx: 8,
+            fill: '#24231f',
+            stroke: pal.dim,
+            'stroke-width': 4,
+            'data-rec-ring': RayEngine.keyOf(cell.r, cell.c)
+          }));
+          under.appendChild(svgEl('rect', {
+            x: cx - 12.5, y: cy - 12.5, width: 25, height: 25, rx: 4,
+            fill: 'none',
+            stroke: pal.outer,
+            'stroke-width': 2.2,
+            'stroke-dasharray': '5 4',
+            opacity: '0.68'
+          }));
+        } else {
+          under.appendChild(svgEl('circle', {
+            cx, cy, r: 24,
+            fill: '#24231f',
+            stroke: pal.dim,
+            'stroke-width': 4,
+            'data-rec-ring': RayEngine.keyOf(cell.r, cell.c)
+          }));
+          under.appendChild(svgEl('circle', {
+            cx, cy, r: 13,
+            fill: 'none',
+            stroke: pal.outer,
+            'stroke-width': 2.2,
+            'stroke-dasharray': '5 4',
+            opacity: '0.68'
+          }));
+        }
       }
     }
 
@@ -2935,7 +3200,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function rotateMirror(r, c) {
-    if (!puzzle) return;
+    if (!puzzle || solved) return;
     const k = RayEngine.keyOf(r, c);
     if (!(k in mirrorStates)) return;
 
@@ -2982,6 +3247,11 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     statusMessageKey = '';
     saveState();
     renderDynamic();
+    showToast(t('resetDone'), {
+      actionLabel: t('undo'),
+      onAction: undoMove,
+      duration: 4200
+    });
   }
 
   function showHint() {
@@ -2997,15 +3267,46 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
   }
 
+  function exitSharedSession() {
+    if (!sharedSession) return;
+    sharedSession = null;
+    el('shareBox').hidden = true;
+    loadCurrentPuzzle();
+  }
+
   function goNext() {
+    if (sharedSession) {
+      if (sharedSession.mode === 'daily') {
+        if (sharedSession.index < 2) {
+          sharedSession.index++;
+          loadCurrentPuzzle();
+          return;
+        }
+        exitSharedSession();
+        return;
+      }
+      sharedSession.index = Math.min(9999, sharedSession.index + 1);
+      loadCurrentPuzzle();
+      return;
+    }
+
     if (appState.mode === 'daily') {
+      // Advance to next unsolved daily puzzle first; only jump to Endless when all 3 are solved
+      for (let step = 1; step <= 2; step++) {
+        const candidate = (appState.dailyIndex + step) % 3;
+        if (!appState.dailySlots[candidate]?.solved) {
+          appState.dailyIndex = candidate;
+          loadCurrentPuzzle();
+          saveState();
+          return;
+        }
+      }
       if (appState.dailyIndex < 2) {
         appState.dailyIndex++;
         loadCurrentPuzzle();
         saveState();
         return;
       }
-      // All 3 daily viewed -> move calmly to Endless
       appState.mode = 'endless';
       loadCurrentPuzzle();
       saveState();
@@ -3018,6 +3319,14 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function switchMode(mode) {
+    if (sharedSession) {
+      sharedSession = null;
+      appState.mode = mode;
+      el('shareBox').hidden = true;
+      loadCurrentPuzzle();
+      saveState();
+      return;
+    }
     if (appState.mode === mode) return;
     appState.mode = mode;
     el('shareBox').hidden = true;
@@ -3026,6 +3335,15 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   function selectDaily(idx) {
+    if (sharedSession) {
+      sharedSession = null;
+      appState.mode = 'daily';
+      appState.dailyIndex = idx;
+      el('shareBox').hidden = true;
+      loadCurrentPuzzle();
+      saveState();
+      return;
+    }
     if (appState.mode !== 'daily' || appState.dailyIndex === idx) return;
     appState.dailyIndex = idx;
     el('shareBox').hidden = true;
@@ -3033,27 +3351,41 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     saveState();
   }
 
-  function buildShareUrl() {
-    const base = location.protocol === 'file:'
-      ? 'https://peterkuo.github.io/ray-mirror/'
-      : location.origin + location.pathname;
-    const hash = RayEngine.encodeShareHash({
+  function activeContext() {
+    if (sharedSession) return sharedSession;
+    return {
       mode: appState.mode,
       date: appState.dailyDate,
       index: appState.mode === 'daily' ? appState.dailyIndex : appState.endlessLevel,
       runSeed: appState.endlessSeed
+    };
+  }
+
+  function buildShareUrl() {
+    const base = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/ray-mirror/'
+      : location.origin + location.pathname;
+    const ctx = activeContext();
+    const hash = RayEngine.encodeShareHash({
+      mode: ctx.mode,
+      date: ctx.date,
+      index: ctx.index,
+      runSeed: ctx.runSeed
     });
     return base + hash;
   }
 
   async function sharePuzzle() {
     const url = buildShareUrl();
-    const label = appState.mode === 'daily'
-      ? `${t('appTitle')} · ${appState.dailyDate} (${['I', 'II', 'III'][appState.dailyIndex]})`
-      : `${t('appTitle')} · Lv ${String(appState.endlessLevel).padStart(2, '0')}`;
+    const ctx = activeContext();
+    const label = ctx.mode === 'daily'
+      ? `${t('appTitle')} · ${ctx.date} (${['I', 'II', 'III'][ctx.index]})`
+      : `${t('appTitle')} · Lv ${String(ctx.index).padStart(2, '0')}`;
+    const parMark = solved && moves <= puzzle.par ? ' ★' : '';
     const summary = solved
-      ? `${label} · ${moves}/${puzzle.par}`
+      ? `${label} · ${String(moves).padStart(2, '0')}/${String(puzzle.par).padStart(2, '0')}${parMark}`
       : label;
+    const shareText = `${summary}\n${url}`;
 
     if (navigator.share) {
       try {
@@ -3065,7 +3397,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     }
     const clip = navigator.clipboard;
     if (clip && typeof clip.writeText === 'function') {
-      const copied = await clip.writeText(url).then(() => true).catch(() => false);
+      const copied = await clip.writeText(shareText).then(() => true).catch(() => false);
       if (copied) {
         el('shareBox').hidden = true;
         showToast(t('copied'));
@@ -3075,7 +3407,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     // Safe manual fallback
     const box = el('shareBox');
     const input = el('shareInput');
-    input.value = url;
+    input.value = `${summary} ${url}`;
     box.hidden = false;
     input.focus();
     input.select();
@@ -3141,22 +3473,41 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
           ring.setAttribute('stroke', isLit ? pal.outer : isWrong ? '#a48379' : pal.dim);
         }
         if (isLit) {
-          over.appendChild(svgEl('circle', {
-            cx, cy, r: 28,
-            fill: pal.glow,
-            opacity: '0.28',
-            filter: 'url(#beamGlow)'
-          }));
-          over.appendChild(svgEl('circle', {
-            cx, cy, r: 16,
-            fill: pal.outer,
-            stroke: pal.core,
-            'stroke-width': 2.5
-          }));
-          over.appendChild(svgEl('circle', {
-            cx, cy, r: 7.5,
-            fill: pal.core
-          }));
+          if (cell.color === 'teal') {
+            over.appendChild(svgEl('rect', {
+              x: cx - 26, y: cy - 26, width: 52, height: 52, rx: 10,
+              fill: pal.glow,
+              opacity: '0.28',
+              filter: 'url(#beamGlow)'
+            }));
+            over.appendChild(svgEl('rect', {
+              x: cx - 15, y: cy - 15, width: 30, height: 30, rx: 5,
+              fill: pal.outer,
+              stroke: pal.core,
+              'stroke-width': 2.5
+            }));
+            over.appendChild(svgEl('polygon', {
+              points: `${cx},${cy - 8} ${cx + 8},${cy} ${cx},${cy + 8} ${cx - 8},${cy}`,
+              fill: pal.core
+            }));
+          } else {
+            over.appendChild(svgEl('circle', {
+              cx, cy, r: 28,
+              fill: pal.glow,
+              opacity: '0.28',
+              filter: 'url(#beamGlow)'
+            }));
+            over.appendChild(svgEl('circle', {
+              cx, cy, r: 16,
+              fill: pal.outer,
+              stroke: pal.core,
+              'stroke-width': 2.5
+            }));
+            over.appendChild(svgEl('circle', {
+              cx, cy, r: 7.5,
+              fill: pal.core
+            }));
+          }
         } else if (isWrong) {
           over.appendChild(svgEl('circle', {
             cx, cy, r: 9,
@@ -3188,24 +3539,37 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     board.dataset.solved = solved ? 'true' : 'false';
     el('litCount').textContent = `${trace.litReceivers.size}/${trace.receiverCount}`;
     el('moveCount').textContent = String(moves).padStart(2, '0');
-    el('parLabel').textContent = `/${String(puzzle.par).padStart(2, '0')}`;
+    el('parLabel').textContent = String(puzzle.par).padStart(2, '0');
+
+    // Shared preview banner
+    const sharedBanner = el('sharedBanner');
+    if (sharedBanner) {
+      sharedBanner.hidden = !sharedSession;
+      if (sharedSession) {
+        const tag = sharedSession.mode === 'daily'
+          ? `${sharedSession.date} (${['I', 'II', 'III'][sharedSession.index]})`
+          : `Lv ${String(sharedSession.index).padStart(2, '0')}`;
+        el('sharedLabel').textContent = `${t('sharedBanner')} · ${tag}`;
+      }
+    }
 
     // Mode tabs & stage dots
-    const isDaily = appState.mode === 'daily';
-    el('modeDaily').setAttribute('aria-selected', isDaily ? 'true' : 'false');
-    el('modeEndless').setAttribute('aria-selected', isDaily ? 'false' : 'true');
+    const ctx = activeContext();
+    const isDaily = ctx.mode === 'daily';
+    el('modeDaily').setAttribute('aria-selected', !sharedSession && isDaily ? 'true' : 'false');
+    el('modeEndless').setAttribute('aria-selected', !sharedSession && !isDaily ? 'true' : 'false');
     el('dailyDots').hidden = !isDaily;
     el('stageLabel').hidden = isDaily;
 
     let dailyAllDone = true;
     for (let i = 0; i < 3; i++) {
       const dot = el('daily' + i);
-      const slotSolved = Boolean(appState.dailySlots[i]?.solved);
+      const slotSolved = !sharedSession && Boolean(appState.dailySlots[i]?.solved);
       if (!slotSolved) dailyAllDone = false;
       dot.dataset.solved = slotSolved ? 'true' : 'false';
-      dot.setAttribute('aria-current', isDaily && appState.dailyIndex === i ? 'true' : 'false');
+      dot.setAttribute('aria-current', isDaily && ctx.index === i ? 'true' : 'false');
     }
-    el('stageLabel').textContent = `Lv ${String(appState.endlessLevel).padStart(2, '0')}`;
+    el('stageLabel').textContent = `Lv ${String(ctx.index).padStart(2, '0')}`;
 
     // Action availability
     el('undoBtn').disabled = undoStack.length === 0;
@@ -3216,7 +3580,8 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     const statusEl = el('statusText');
     const nextBtn = el('nextBtn');
     if (solved) {
-      statusEl.textContent = isDaily && dailyAllDone ? t('dailyDone') : t('solved');
+      const baseText = (!sharedSession && isDaily && dailyAllDone) ? t('dailyDone') : t('solved');
+      statusEl.textContent = moves <= puzzle.par ? `★ ${baseText}` : baseText;
       nextBtn.hidden = false;
     } else if (statusMessageKey) {
       statusEl.textContent = t(statusMessageKey);
@@ -3282,6 +3647,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   el('resetBtn').onclick = resetPuzzle;
   el('shareBtn').onclick = sharePuzzle;
   el('nextBtn').onclick = goNext;
+  el('exitSharedBtn').onclick = exitSharedSession;
   el('shareClose').onclick = () => { el('shareBox').hidden = true; };
   el('errorReload').onclick = () => {
     errorBanner.hidden = true;
@@ -3296,9 +3662,40 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     loadCurrentPuzzle();
   };
 
+  function focusAdjacentMirror(currentBtn, key) {
+    const r0 = Number(currentBtn.dataset.r);
+    const c0 = Number(currentBtn.dataset.c);
+    const dr = key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0;
+    const dc = key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0;
+    let best = null;
+    let bestScore = Infinity;
+    for (const btn of mirrorButtons.values()) {
+      if (btn === currentBtn) continue;
+      const r = Number(btn.dataset.r);
+      const c = Number(btn.dataset.c);
+      const dy = r - r0;
+      const dx = c - c0;
+      const primary = dr !== 0 ? dy * dr : dx * dc;
+      if (primary <= 0) continue;
+      const cross = dr !== 0 ? Math.abs(dx) : Math.abs(dy);
+      const score = primary * 10 + cross * 25;
+      if (score < bestScore) {
+        bestScore = score;
+        best = btn;
+      }
+    }
+    if (best) best.focus();
+  }
+
   document.addEventListener('keydown', event => {
     if (dialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'SELECT')) return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key) &&
+        event.target && event.target.classList && event.target.classList.contains('cell-mirror')) {
+      event.preventDefault();
+      focusAdjacentMirror(event.target, event.key);
+      return;
+    }
     const k = event.key.toLowerCase();
     if (k === 'z') {
       event.preventDefault();

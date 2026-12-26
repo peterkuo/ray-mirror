@@ -151,7 +151,8 @@ async function run() {
       mirrors: document.querySelectorAll('.cell-mirror').length,
       boardW: document.getElementById('board')?.getBoundingClientRect().width || 0
     })`);
-    if (!desk.version.includes('v001') || !desk.version.includes('Beta') || !desk.version.includes('TaiOne')) {
+    const expectedRelease = readFileSync(join(appDir, 'version.js'), 'utf8').match(/RELEASE\s*=\s*'(v\d+)'/)?.[1] || 'v002';
+    if (!desk.version.includes(expectedRelease) || !desk.version.includes('Beta') || !desk.version.includes('TaiOne')) {
       failures.push('Header version/Beta/TaiOne missing: ' + desk.version);
     }
     if (desk.overflow) failures.push('Desktop 1280x800 horizontal overflow');
@@ -252,7 +253,38 @@ async function run() {
     if (solvedState.solved !== 'true' || !solvedState.nextVisible) {
       failures.push('Puzzle solve flow failed to connect and show Next button: ' + JSON.stringify(solvedState));
     }
+    // Verify solved board locks mirror clicks against accidental taps
+    await evalJs(`document.querySelector('.cell-mirror').click()`);
+    await wait(80);
+    const stillSolved = await evalJs(`document.getElementById('board').dataset.solved`);
+    if (stillSolved !== 'true') {
+      failures.push('Solved board did not lock against accidental mirror click');
+    }
     await capture('mobile-solved.png');
+
+    // 4b. Verify share #hash clears URL hash and isolates local storage progress
+    const savedBeforeShare = await evalJs(`localStorage.getItem('ray-mirror.state')`);
+    await send('Page.navigate', { url: baseUrl + '#m=e&s=sharetest&l=7' });
+    await wait(400);
+    const shareCheck = await evalJs(`({
+      hash: location.hash,
+      bannerVisible: !document.getElementById('sharedBanner').hidden,
+      stage: document.getElementById('stageLabel').textContent
+    })`);
+    if (shareCheck.hash !== '') failures.push('Share hash was not cleared from URL: ' + shareCheck.hash);
+    if (!shareCheck.bannerVisible || shareCheck.stage !== 'Lv 07') {
+      failures.push('Shared session did not activate properly: ' + JSON.stringify(shareCheck));
+    }
+    await evalJs(`document.querySelector('.cell-mirror').click()`);
+    await wait(100);
+    const savedAfterShareTap = await evalJs(`localStorage.getItem('ray-mirror.state')`);
+    if (savedAfterShareTap !== savedBeforeShare) {
+      failures.push('Playing shared puzzle overwrote local saved progress!');
+    }
+    await evalJs(`document.getElementById('exitSharedBtn').click()`);
+    await wait(150);
+    const bannerAfterExit = await evalJs(`document.getElementById('sharedBanner').hidden`);
+    if (!bannerAfterExit) failures.push('Shared banner did not hide after exiting shared session');
 
     // 5. Offline file:// verification
     const offlineFile = pathToFileURL(join(appDir, 'offline.html')).href;

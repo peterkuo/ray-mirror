@@ -16,7 +16,10 @@
   const dialog = document.querySelector('dialog');
   const errorBanner = el('errorBanner');
   const toastEl = el('toast');
+  const toastTextEl = el('toastText');
+  const toastActionEl = el('toastAction');
   let toastTimer = null;
+  let toastActionHandler = null;
 
   // Global error rescue hatch (no silent white screens)
   function showErrorRescue() {
@@ -71,16 +74,47 @@
     return messages[code]?.[key] ?? messages.en[key] ?? key;
   }
 
-  function showToast(text) {
+  function hideToast() {
     if (!toastEl) return;
-    toastEl.textContent = text;
-    toastEl.setAttribute('aria-hidden', 'false');
+    clearTimeout(toastTimer);
+    toastActionHandler = null;
+    toastEl.classList.remove('show', 'has-action');
+    if (toastActionEl) toastActionEl.hidden = true;
+    if (typeof toastEl.hidePopover === 'function') {
+      try {
+        if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+      } catch {}
+    }
+  }
+
+  function showToast(text, options = {}) {
+    if (!toastEl) return;
+    if (toastTextEl) toastTextEl.textContent = text;
+    else toastEl.textContent = text;
+
+    const hasAction = Boolean(options.actionLabel && typeof options.onAction === 'function' && toastActionEl);
+    toastActionHandler = hasAction ? options.onAction : null;
+    if (toastActionEl) {
+      toastActionEl.textContent = hasAction ? options.actionLabel : '';
+      toastActionEl.hidden = !hasAction;
+    }
+    toastEl.classList.toggle('has-action', hasAction);
+    if (typeof toastEl.showPopover === 'function') {
+      try {
+        if (!toastEl.matches(':popover-open')) toastEl.showPopover();
+      } catch {}
+    }
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastEl.classList.remove('show');
-      toastEl.setAttribute('aria-hidden', 'true');
-    }, 1800);
+    toastTimer = setTimeout(hideToast, options.duration || (hasAction ? 4200 : 1800));
+  }
+
+  if (toastActionEl) {
+    toastActionEl.onclick = () => {
+      const fn = toastActionHandler;
+      hideToast();
+      if (typeof fn === 'function') fn();
+    };
   }
 
   // Persistent app state with schemaVersion & corrupt JSON self-healing
@@ -148,6 +182,7 @@
   }
 
   let appState = loadState();
+  let sharedSession = null;
   let puzzle = null;
   let mirrorStates = {};
   let undoStack = [];
@@ -158,26 +193,33 @@
   let statusMessageKey = '';
 
   // Support deep-link / share hash (#m=d&d=YYYY-MM-DD&i=0 or #m=e&s=SEED&l=LEVEL)
-  const linked = RayEngine.parseShareHash(location.hash);
-  if (linked) {
-    if (linked.mode === 'daily') {
-      appState.mode = 'daily';
-      if (linked.date) {
-        if (linked.date !== appState.dailyDate) {
-          appState.dailyDate = linked.date;
-          appState.dailySlots = [{}, {}, {}];
-        }
-      }
-      appState.dailyIndex = linked.index;
-    } else {
-      appState.mode = 'endless';
-      appState.endlessSeed = linked.runSeed;
-      appState.endlessLevel = linked.index;
-      appState.endlessSlot = {};
+  // Isolated preview session: never overwrites local progress, and clears #hash to prevent reload rollback.
+  function applyShareHash(hashStr) {
+    const linked = RayEngine.parseShareHash(hashStr);
+    if (!linked) return false;
+    sharedSession = {
+      mode: linked.mode,
+      date: linked.date || RayEngine.localDateKey(),
+      index: linked.index,
+      runSeed: linked.runSeed || '1001'
+    };
+    if (location.protocol !== 'file:' && location.hash) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search);
+      } catch {}
     }
+    return true;
   }
+  applyShareHash(location.hash);
+  window.addEventListener('hashchange', () => {
+    if (applyShareHash(location.hash)) {
+      el('shareBox').hidden = true;
+      loadCurrentPuzzle();
+    }
+  });
 
   function saveState() {
+    if (sharedSession) return;
     appState.schemaVersion = SCHEMA_VERSION;
     const slot = {
       id: puzzle ? puzzle.id : '',
@@ -200,23 +242,30 @@
     hintKey = null;
     undoStack = [];
     statusMessageKey = '';
-    if (appState.mode === 'daily') {
+    const active = sharedSession || {
+      mode: appState.mode,
+      date: appState.dailyDate,
+      index: appState.mode === 'daily' ? appState.dailyIndex : appState.endlessLevel,
+      runSeed: appState.endlessSeed
+    };
+
+    if (active.mode === 'daily') {
       puzzle = RayEngine.generatePuzzle({
         mode: 'daily',
-        date: appState.dailyDate,
-        index: appState.dailyIndex
+        date: active.date,
+        index: active.index
       });
     } else {
       puzzle = RayEngine.generatePuzzle({
         mode: 'endless',
-        runSeed: appState.endlessSeed,
-        index: appState.endlessLevel
+        runSeed: active.runSeed,
+        index: active.index
       });
     }
 
-    const saved = appState.mode === 'daily'
-      ? appState.dailySlots[appState.dailyIndex]
-      : appState.endlessSlot;
+    const saved = sharedSession
+      ? null
+      : (appState.mode === 'daily' ? appState.dailySlots[appState.dailyIndex] : appState.endlessSlot);
 
     mirrorStates = RayEngine.buildMirrorStateObj(puzzle, 'initial');
     moves = 0;
@@ -333,41 +382,79 @@
         const d = RayEngine.DIRS[cell.dir];
         const nozzleX = cx + d.dc * 20;
         const nozzleY = cy + d.dr * 20;
-        // Housing base
-        under.appendChild(svgEl('circle', {
-          cx, cy, r: 24,
-          fill: '#47433b',
-          stroke: pal.outer,
-          'stroke-width': 3
-        }));
-        // Subtle directional notch on outer housing rim
-        under.appendChild(svgEl('line', {
-          x1: cx + d.dc * 12, y1: cy + d.dr * 12, x2: nozzleX, y2: nozzleY,
-          stroke: pal.outer,
-          'stroke-width': 6,
-          'stroke-linecap': 'round'
-        }));
-        under.appendChild(svgEl('circle', {
-          cx, cy, r: 9.5,
-          fill: pal.core
-        }));
+        if (cell.color === 'teal') {
+          // Square-chamfer housing for teal (colorblind-safe shape distinction)
+          under.appendChild(svgEl('rect', {
+            x: cx - 23, y: cy - 23, width: 46, height: 46, rx: 8,
+            fill: '#47433b',
+            stroke: pal.outer,
+            'stroke-width': 3
+          }));
+          under.appendChild(svgEl('line', {
+            x1: cx + d.dc * 12, y1: cy + d.dr * 12, x2: nozzleX, y2: nozzleY,
+            stroke: pal.outer,
+            'stroke-width': 6,
+            'stroke-linecap': 'round'
+          }));
+          under.appendChild(svgEl('polygon', {
+            points: `${cx},${cy - 10} ${cx + 10},${cy} ${cx},${cy + 10} ${cx - 10},${cy}`,
+            fill: pal.core
+          }));
+        } else {
+          // Round housing base for amber
+          under.appendChild(svgEl('circle', {
+            cx, cy, r: 24,
+            fill: '#47433b',
+            stroke: pal.outer,
+            'stroke-width': 3
+          }));
+          under.appendChild(svgEl('line', {
+            x1: cx + d.dc * 12, y1: cy + d.dr * 12, x2: nozzleX, y2: nozzleY,
+            stroke: pal.outer,
+            'stroke-width': 6,
+            'stroke-linecap': 'round'
+          }));
+          under.appendChild(svgEl('circle', {
+            cx, cy, r: 9.5,
+            fill: pal.core
+          }));
+        }
       } else if (cell.type === 'receiver') {
         const pal = COLOR_STYLES[cell.color] || COLOR_STYLES.amber;
-        under.appendChild(svgEl('circle', {
-          cx, cy, r: 24,
-          fill: '#24231f',
-          stroke: pal.dim,
-          'stroke-width': 4,
-          'data-rec-ring': RayEngine.keyOf(cell.r, cell.c)
-        }));
-        under.appendChild(svgEl('circle', {
-          cx, cy, r: 13,
-          fill: 'none',
-          stroke: pal.outer,
-          'stroke-width': 2.2,
-          'stroke-dasharray': '5 4',
-          opacity: '0.68'
-        }));
+        if (cell.color === 'teal') {
+          // Rounded square ring for teal receiver
+          under.appendChild(svgEl('rect', {
+            x: cx - 23, y: cy - 23, width: 46, height: 46, rx: 8,
+            fill: '#24231f',
+            stroke: pal.dim,
+            'stroke-width': 4,
+            'data-rec-ring': RayEngine.keyOf(cell.r, cell.c)
+          }));
+          under.appendChild(svgEl('rect', {
+            x: cx - 12.5, y: cy - 12.5, width: 25, height: 25, rx: 4,
+            fill: 'none',
+            stroke: pal.outer,
+            'stroke-width': 2.2,
+            'stroke-dasharray': '5 4',
+            opacity: '0.68'
+          }));
+        } else {
+          under.appendChild(svgEl('circle', {
+            cx, cy, r: 24,
+            fill: '#24231f',
+            stroke: pal.dim,
+            'stroke-width': 4,
+            'data-rec-ring': RayEngine.keyOf(cell.r, cell.c)
+          }));
+          under.appendChild(svgEl('circle', {
+            cx, cy, r: 13,
+            fill: 'none',
+            stroke: pal.outer,
+            'stroke-width': 2.2,
+            'stroke-dasharray': '5 4',
+            opacity: '0.68'
+          }));
+        }
       }
     }
 
@@ -403,7 +490,7 @@
   }
 
   function rotateMirror(r, c) {
-    if (!puzzle) return;
+    if (!puzzle || solved) return;
     const k = RayEngine.keyOf(r, c);
     if (!(k in mirrorStates)) return;
 
@@ -450,6 +537,11 @@
     statusMessageKey = '';
     saveState();
     renderDynamic();
+    showToast(t('resetDone'), {
+      actionLabel: t('undo'),
+      onAction: undoMove,
+      duration: 4200
+    });
   }
 
   function showHint() {
@@ -465,15 +557,46 @@
     }
   }
 
+  function exitSharedSession() {
+    if (!sharedSession) return;
+    sharedSession = null;
+    el('shareBox').hidden = true;
+    loadCurrentPuzzle();
+  }
+
   function goNext() {
+    if (sharedSession) {
+      if (sharedSession.mode === 'daily') {
+        if (sharedSession.index < 2) {
+          sharedSession.index++;
+          loadCurrentPuzzle();
+          return;
+        }
+        exitSharedSession();
+        return;
+      }
+      sharedSession.index = Math.min(9999, sharedSession.index + 1);
+      loadCurrentPuzzle();
+      return;
+    }
+
     if (appState.mode === 'daily') {
+      // Advance to next unsolved daily puzzle first; only jump to Endless when all 3 are solved
+      for (let step = 1; step <= 2; step++) {
+        const candidate = (appState.dailyIndex + step) % 3;
+        if (!appState.dailySlots[candidate]?.solved) {
+          appState.dailyIndex = candidate;
+          loadCurrentPuzzle();
+          saveState();
+          return;
+        }
+      }
       if (appState.dailyIndex < 2) {
         appState.dailyIndex++;
         loadCurrentPuzzle();
         saveState();
         return;
       }
-      // All 3 daily viewed -> move calmly to Endless
       appState.mode = 'endless';
       loadCurrentPuzzle();
       saveState();
@@ -486,6 +609,14 @@
   }
 
   function switchMode(mode) {
+    if (sharedSession) {
+      sharedSession = null;
+      appState.mode = mode;
+      el('shareBox').hidden = true;
+      loadCurrentPuzzle();
+      saveState();
+      return;
+    }
     if (appState.mode === mode) return;
     appState.mode = mode;
     el('shareBox').hidden = true;
@@ -494,6 +625,15 @@
   }
 
   function selectDaily(idx) {
+    if (sharedSession) {
+      sharedSession = null;
+      appState.mode = 'daily';
+      appState.dailyIndex = idx;
+      el('shareBox').hidden = true;
+      loadCurrentPuzzle();
+      saveState();
+      return;
+    }
     if (appState.mode !== 'daily' || appState.dailyIndex === idx) return;
     appState.dailyIndex = idx;
     el('shareBox').hidden = true;
@@ -501,27 +641,41 @@
     saveState();
   }
 
-  function buildShareUrl() {
-    const base = location.protocol === 'file:'
-      ? 'https://peterkuo.github.io/ray-mirror/'
-      : location.origin + location.pathname;
-    const hash = RayEngine.encodeShareHash({
+  function activeContext() {
+    if (sharedSession) return sharedSession;
+    return {
       mode: appState.mode,
       date: appState.dailyDate,
       index: appState.mode === 'daily' ? appState.dailyIndex : appState.endlessLevel,
       runSeed: appState.endlessSeed
+    };
+  }
+
+  function buildShareUrl() {
+    const base = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/ray-mirror/'
+      : location.origin + location.pathname;
+    const ctx = activeContext();
+    const hash = RayEngine.encodeShareHash({
+      mode: ctx.mode,
+      date: ctx.date,
+      index: ctx.index,
+      runSeed: ctx.runSeed
     });
     return base + hash;
   }
 
   async function sharePuzzle() {
     const url = buildShareUrl();
-    const label = appState.mode === 'daily'
-      ? `${t('appTitle')} · ${appState.dailyDate} (${['I', 'II', 'III'][appState.dailyIndex]})`
-      : `${t('appTitle')} · Lv ${String(appState.endlessLevel).padStart(2, '0')}`;
+    const ctx = activeContext();
+    const label = ctx.mode === 'daily'
+      ? `${t('appTitle')} · ${ctx.date} (${['I', 'II', 'III'][ctx.index]})`
+      : `${t('appTitle')} · Lv ${String(ctx.index).padStart(2, '0')}`;
+    const parMark = solved && moves <= puzzle.par ? ' ★' : '';
     const summary = solved
-      ? `${label} · ${moves}/${puzzle.par}`
+      ? `${label} · ${String(moves).padStart(2, '0')}/${String(puzzle.par).padStart(2, '0')}${parMark}`
       : label;
+    const shareText = `${summary}\n${url}`;
 
     if (navigator.share) {
       try {
@@ -533,7 +687,7 @@
     }
     const clip = navigator.clipboard;
     if (clip && typeof clip.writeText === 'function') {
-      const copied = await clip.writeText(url).then(() => true).catch(() => false);
+      const copied = await clip.writeText(shareText).then(() => true).catch(() => false);
       if (copied) {
         el('shareBox').hidden = true;
         showToast(t('copied'));
@@ -543,7 +697,7 @@
     // Safe manual fallback
     const box = el('shareBox');
     const input = el('shareInput');
-    input.value = url;
+    input.value = `${summary} ${url}`;
     box.hidden = false;
     input.focus();
     input.select();
@@ -609,22 +763,41 @@
           ring.setAttribute('stroke', isLit ? pal.outer : isWrong ? '#a48379' : pal.dim);
         }
         if (isLit) {
-          over.appendChild(svgEl('circle', {
-            cx, cy, r: 28,
-            fill: pal.glow,
-            opacity: '0.28',
-            filter: 'url(#beamGlow)'
-          }));
-          over.appendChild(svgEl('circle', {
-            cx, cy, r: 16,
-            fill: pal.outer,
-            stroke: pal.core,
-            'stroke-width': 2.5
-          }));
-          over.appendChild(svgEl('circle', {
-            cx, cy, r: 7.5,
-            fill: pal.core
-          }));
+          if (cell.color === 'teal') {
+            over.appendChild(svgEl('rect', {
+              x: cx - 26, y: cy - 26, width: 52, height: 52, rx: 10,
+              fill: pal.glow,
+              opacity: '0.28',
+              filter: 'url(#beamGlow)'
+            }));
+            over.appendChild(svgEl('rect', {
+              x: cx - 15, y: cy - 15, width: 30, height: 30, rx: 5,
+              fill: pal.outer,
+              stroke: pal.core,
+              'stroke-width': 2.5
+            }));
+            over.appendChild(svgEl('polygon', {
+              points: `${cx},${cy - 8} ${cx + 8},${cy} ${cx},${cy + 8} ${cx - 8},${cy}`,
+              fill: pal.core
+            }));
+          } else {
+            over.appendChild(svgEl('circle', {
+              cx, cy, r: 28,
+              fill: pal.glow,
+              opacity: '0.28',
+              filter: 'url(#beamGlow)'
+            }));
+            over.appendChild(svgEl('circle', {
+              cx, cy, r: 16,
+              fill: pal.outer,
+              stroke: pal.core,
+              'stroke-width': 2.5
+            }));
+            over.appendChild(svgEl('circle', {
+              cx, cy, r: 7.5,
+              fill: pal.core
+            }));
+          }
         } else if (isWrong) {
           over.appendChild(svgEl('circle', {
             cx, cy, r: 9,
@@ -656,24 +829,37 @@
     board.dataset.solved = solved ? 'true' : 'false';
     el('litCount').textContent = `${trace.litReceivers.size}/${trace.receiverCount}`;
     el('moveCount').textContent = String(moves).padStart(2, '0');
-    el('parLabel').textContent = `/${String(puzzle.par).padStart(2, '0')}`;
+    el('parLabel').textContent = String(puzzle.par).padStart(2, '0');
+
+    // Shared preview banner
+    const sharedBanner = el('sharedBanner');
+    if (sharedBanner) {
+      sharedBanner.hidden = !sharedSession;
+      if (sharedSession) {
+        const tag = sharedSession.mode === 'daily'
+          ? `${sharedSession.date} (${['I', 'II', 'III'][sharedSession.index]})`
+          : `Lv ${String(sharedSession.index).padStart(2, '0')}`;
+        el('sharedLabel').textContent = `${t('sharedBanner')} · ${tag}`;
+      }
+    }
 
     // Mode tabs & stage dots
-    const isDaily = appState.mode === 'daily';
-    el('modeDaily').setAttribute('aria-selected', isDaily ? 'true' : 'false');
-    el('modeEndless').setAttribute('aria-selected', isDaily ? 'false' : 'true');
+    const ctx = activeContext();
+    const isDaily = ctx.mode === 'daily';
+    el('modeDaily').setAttribute('aria-selected', !sharedSession && isDaily ? 'true' : 'false');
+    el('modeEndless').setAttribute('aria-selected', !sharedSession && !isDaily ? 'true' : 'false');
     el('dailyDots').hidden = !isDaily;
     el('stageLabel').hidden = isDaily;
 
     let dailyAllDone = true;
     for (let i = 0; i < 3; i++) {
       const dot = el('daily' + i);
-      const slotSolved = Boolean(appState.dailySlots[i]?.solved);
+      const slotSolved = !sharedSession && Boolean(appState.dailySlots[i]?.solved);
       if (!slotSolved) dailyAllDone = false;
       dot.dataset.solved = slotSolved ? 'true' : 'false';
-      dot.setAttribute('aria-current', isDaily && appState.dailyIndex === i ? 'true' : 'false');
+      dot.setAttribute('aria-current', isDaily && ctx.index === i ? 'true' : 'false');
     }
-    el('stageLabel').textContent = `Lv ${String(appState.endlessLevel).padStart(2, '0')}`;
+    el('stageLabel').textContent = `Lv ${String(ctx.index).padStart(2, '0')}`;
 
     // Action availability
     el('undoBtn').disabled = undoStack.length === 0;
@@ -684,7 +870,8 @@
     const statusEl = el('statusText');
     const nextBtn = el('nextBtn');
     if (solved) {
-      statusEl.textContent = isDaily && dailyAllDone ? t('dailyDone') : t('solved');
+      const baseText = (!sharedSession && isDaily && dailyAllDone) ? t('dailyDone') : t('solved');
+      statusEl.textContent = moves <= puzzle.par ? `★ ${baseText}` : baseText;
       nextBtn.hidden = false;
     } else if (statusMessageKey) {
       statusEl.textContent = t(statusMessageKey);
@@ -750,6 +937,7 @@
   el('resetBtn').onclick = resetPuzzle;
   el('shareBtn').onclick = sharePuzzle;
   el('nextBtn').onclick = goNext;
+  el('exitSharedBtn').onclick = exitSharedSession;
   el('shareClose').onclick = () => { el('shareBox').hidden = true; };
   el('errorReload').onclick = () => {
     errorBanner.hidden = true;
@@ -764,9 +952,40 @@
     loadCurrentPuzzle();
   };
 
+  function focusAdjacentMirror(currentBtn, key) {
+    const r0 = Number(currentBtn.dataset.r);
+    const c0 = Number(currentBtn.dataset.c);
+    const dr = key === 'ArrowUp' ? -1 : key === 'ArrowDown' ? 1 : 0;
+    const dc = key === 'ArrowLeft' ? -1 : key === 'ArrowRight' ? 1 : 0;
+    let best = null;
+    let bestScore = Infinity;
+    for (const btn of mirrorButtons.values()) {
+      if (btn === currentBtn) continue;
+      const r = Number(btn.dataset.r);
+      const c = Number(btn.dataset.c);
+      const dy = r - r0;
+      const dx = c - c0;
+      const primary = dr !== 0 ? dy * dr : dx * dc;
+      if (primary <= 0) continue;
+      const cross = dr !== 0 ? Math.abs(dx) : Math.abs(dy);
+      const score = primary * 10 + cross * 25;
+      if (score < bestScore) {
+        bestScore = score;
+        best = btn;
+      }
+    }
+    if (best) best.focus();
+  }
+
   document.addEventListener('keydown', event => {
     if (dialog.open || event.ctrlKey || event.metaKey || event.altKey) return;
     if (event.target && (event.target.tagName === 'INPUT' || event.target.tagName === 'SELECT')) return;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key) &&
+        event.target && event.target.classList && event.target.classList.contains('cell-mirror')) {
+      event.preventDefault();
+      focusAdjacentMirror(event.target, event.key);
+      return;
+    }
     const k = event.key.toLowerCase();
     if (k === 'z') {
       event.preventDefault();
