@@ -65,3 +65,7 @@ node tools/preview.mjs
 ## 已知限制與下一步
 - 轉正式版（移除 `Beta`）前須通過 `webapp-kit/docs/PERSONA-QA.md` 5 角色驗貨。
 - 若需進一步豐富建築感，未來可評估加入可調弱光模式或更多關卡變化（雙色混色稜鏡）。
+
+## Wave 3 回補（v003）
+- 2026-12-27：補齊全域 `[hidden] { display: none !important; }`（R105/R143）；將 `tools/verify.mjs` 舊有寫死 `['index.json']` 簡化檢查升級為完整標準 R009 封存驗證（逐列檢查版本、日期、SHA、CSP、MIT、網路/儲存隔離與 `archive:ray-mirror:<ver>:` 前綴）；同步 `index.html` 至 `v003 · Beta`、重建 `offline.html` 並封存 `history/v002.html`。
+- 驗收：`tools/verify.mjs` 22/22 PASS、`stability-lint` 0 error、`stability-smoke` 8/8 PASS。

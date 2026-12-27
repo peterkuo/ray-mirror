@@ -25,6 +25,7 @@
   :root { --top-gap: 12px; }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;

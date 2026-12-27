@@ -293,7 +293,29 @@ test('archive index is complete, newest first, with isolated, fixed, licensed co
   const rows = JSON.parse(read('history/index.json'));
   const blocked = JSON.parse(read('tools/blocked-versions.json'));
   assert.ok(Array.isArray(rows) && Array.isArray(blocked));
-  assert.deepEqual(readdirSync('history').sort(), ['index.json']);
+  const files = ['index.json'];
+  let previous = Infinity;
+  for (const version of blocked) assert.match(version, /^v\d{3,}$/);
+  for (const { version, date, commit } of rows) {
+    assert.match(version, /^v\d{3,}$/);
+    assert.ok(!blocked.includes(version), version + ' is blocked');
+    assert.match(date, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(commit, /^[0-9a-f]{40}$/);
+    const number = Number(version.slice(1));
+    assert.ok(number > 0 && number < previous);
+    previous = number;
+    const file = version + '.html';
+    files.push(file);
+    const html = read('history/' + file);
+    assert.ok(html.includes("const RELEASE = '" + version + "';"));
+    assert.match(html, /Content-Security-Policy.*default-src 'none'/);
+    assert.match(html, /MIT License/);
+    assert.doesNotMatch(html, /serviceWorker|goatcounter|indexedDB|sessionStorage|\bfetch\s*\(/i);
+    for (const call of html.matchAll(/localStorage\.\w+\((.*)/g)) {
+      assert.ok(call[1].startsWith("'archive:ray-mirror:" + version + ":' + "), file);
+    }
+  }
+  assert.deepEqual(readdirSync('history').sort(), files.sort());
 });
 
 test('archive builder refuses networked, unlicensed or unsupported storage copies', () => {
