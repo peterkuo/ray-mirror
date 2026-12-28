@@ -20,9 +20,8 @@ const mime = {
 function findBrowser() {
   const candidates = [
     process.env.WEBAPP_BROWSER,
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+    'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe'
   ].filter(Boolean);
   return candidates.find(p => existsSync(p)) || null;
 }
@@ -33,7 +32,7 @@ async function launchEdge(executable) {
   const proc = spawn(executable, [
     '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     '--disable-extensions', '--disable-background-networking',
-    '--disable-features=msEdgeStartupBoost', '--remote-debugging-port=0',
+    '--remote-debugging-port=0',
     `--user-data-dir=${userDataDir}`, 'about:blank'
   ], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
 
