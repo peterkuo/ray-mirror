@@ -17,7 +17,13 @@ const mime = {
   '.png': 'image/png'
 };
 
+// CI installs its own Chromium. Keep local Chrome discovery and explicit overrides.
+const ciChrome = process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true'
+  ? (await import('playwright')).chromium.executablePath() : null;
+
 function findBrowser() {
+  if (process.env.WEBAPP_BROWSER) return process.env.WEBAPP_BROWSER;
+  if (ciChrome) return ciChrome;
   const candidates = [
     process.env.WEBAPP_BROWSER,
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
@@ -26,11 +32,11 @@ function findBrowser() {
   return candidates.find(p => existsSync(p)) || null;
 }
 
-async function launchEdge(executable) {
+async function launchChromium(executable) {
   const userDataDir = mkdtempSync(join(tmpdir(), 'ray-mirror-smoke-'));
   const portFile = join(userDataDir, 'DevToolsActivePort');
   const proc = spawn(executable, [
-    '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+    '--headless=new', ...(ciChrome ? ['--no-sandbox'] : []), '--disable-gpu', '--no-first-run', '--no-default-browser-check',
     '--disable-extensions', '--disable-background-networking',
     '--remote-debugging-port=0',
     `--user-data-dir=${userDataDir}`, 'about:blank'
@@ -89,7 +95,7 @@ async function run() {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const baseUrl = `http://127.0.0.1:${server.address().port}/`;
 
-  const { proc, userDataDir, wsEndpoint } = await launchEdge(browser);
+  const { proc, userDataDir, wsEndpoint } = await launchChromium(browser);
   const cdpUrl = new URL(wsEndpoint);
   const targets = await (await fetch(`http://127.0.0.1:${cdpUrl.port}/json/list`)).json();
   const pageTarget = targets.find(t => t.type === 'page') || targets[0];
