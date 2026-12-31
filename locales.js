@@ -60,7 +60,8 @@ const messages = {
     "sharedBanner": "Shared puzzle",
     "exitShared": "My progress",
     "resetDone": "Board reset",
-    "guidePar": "Par is a reference goal, not a move limit—you can keep adjusting. Amber nodes are round and teal nodes are square."
+    "guidePar": "Par is a reference goal, not a move limit—you can keep adjusting. Amber nodes are round and teal nodes are square.",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -121,7 +122,8 @@ const messages = {
     "sharedBanner": "分享題目",
     "exitShared": "返回進度",
     "resetDone": "已重設盤面",
-    "guidePar": "「目標」僅為參考步數，超過仍可繼續調整；暖光節點為圓形，青光節點為方形，方便色覺辨識。"
+    "guidePar": "「目標」僅為參考步數，超過仍可繼續調整；暖光節點為圓形，青光節點為方形，方便色覺辨識。",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -182,7 +184,8 @@ const messages = {
     "sharedBanner": "分享题目",
     "exitShared": "返回进度",
     "resetDone": "已重设盘面",
-    "guidePar": "「目标」仅为参考步数，超过仍可继续调整；暖光节点为圆形，青光节点为方形，方便色觉辨识。"
+    "guidePar": "「目标」仅为参考步数，超过仍可继续调整；暖光节点为圆形，青光节点为方形，方便色觉辨识。",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -243,7 +246,8 @@ const messages = {
     "sharedBanner": "共有パズル",
     "exitShared": "自分の進行へ",
     "resetDone": "盤面をリセットしました",
-    "guidePar": "目安は参考手数であり上限ではありません。暖光は丸形、青光は四角形で色覚に配慮しています。"
+    "guidePar": "目安は参考手数であり上限ではありません。暖光は丸形、青光は四角形で色覚に配慮しています。",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -304,7 +308,8 @@ const messages = {
     "sharedBanner": "공유 퍼즐",
     "exitShared": "내 진행으로",
     "resetDone": "보드를 초기화했습니다",
-    "guidePar": "목표는 참고 횟수이며 제한이 아닙니다. 호박빛 노드는 원형, 청록 노드는 사각형으로 구분됩니다."
+    "guidePar": "목표는 참고 횟수이며 제한이 아닙니다. 호박빛 노드는 원형, 청록 노드는 사각형으로 구분됩니다.",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -365,7 +370,8 @@ const messages = {
     "sharedBanner": "Reto compartido",
     "exitShared": "Mi progreso",
     "resetDone": "Tablero reiniciado",
-    "guidePar": "La meta es solo referencia, no un límite de movimientos. Los nodos ámbar son redondos y los turquesa cuadrados."
+    "guidePar": "La meta es solo referencia, no un límite de movimientos. Los nodos ámbar son redondos y los turquesa cuadrados.",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -426,7 +432,8 @@ const messages = {
     "sharedBanner": "Desafio partilhado",
     "exitShared": "Meu progresso",
     "resetDone": "Tabuleiro reiniciado",
-    "guidePar": "A meta é apenas referência, não um limite de jogadas. Os nós âmbar são redondos e os azul-petróleo quadrados."
+    "guidePar": "A meta é apenas referência, não um limite de jogadas. Os nós âmbar são redondos e os azul-petróleo quadrados.",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -487,7 +494,8 @@ const messages = {
     "sharedBanner": "Défi partagé",
     "exitShared": "Ma progression",
     "resetDone": "Plateau réinitialisé",
-    "guidePar": "L’objectif est indicatif, pas une limite de coups. Les nœuds ambre sont ronds et les bleu-vert sont carrés."
+    "guidePar": "L’objectif est indicatif, pas une limite de coups. Les nœuds ambre sont ronds et les bleu-vert sont carrés.",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -548,7 +556,8 @@ const messages = {
     "sharedBanner": "Geteiltes Rätsel",
     "exitShared": "Mein Stand",
     "resetDone": "Brett zurückgesetzt",
-    "guidePar": "Das Ziel ist nur ein Richtwert, kein Zuglimit. Bernsteinknoten sind rund und türkise Knoten sind quadratisch."
+    "guidePar": "Das Ziel ist nur ein Richtwert, kein Zuglimit. Bernsteinknoten sind rund und türkise Knoten sind quadratisch.",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -609,7 +618,8 @@ const messages = {
     "sharedBanner": "Sfida condivisa",
     "exitShared": "I miei progressi",
     "resetDone": "Plancia reimpostata",
-    "guidePar": "L’obiettivo è indicativo, non un limite di mosse. I nodi ambra sono rotondi e quelli ottanio sono quadrati."
+    "guidePar": "L’obiettivo è indicativo, non un limite di mosse. I nodi ambra sono rotondi e quelli ottanio sono quadrati.",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -670,7 +680,8 @@ const messages = {
     "sharedBanner": "Общая задача",
     "exitShared": "Мой прогресс",
     "resetDone": "Поле сброшено",
-    "guidePar": "Цель — лишь ориентир, а не лимит ходов. Янтарные узлы круглые, а бирюзовые — квадратные."
+    "guidePar": "Цель — лишь ориентир, а не лимит ходов. Янтарные узлы круглые, а бирюзовые — квадратные.",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -731,7 +742,8 @@ const messages = {
     "sharedBanner": "Paylaşılan bulmaca",
     "exitShared": "İlerlemem",
     "resetDone": "Tahta sıfırlandı",
-    "guidePar": "Hedef yalnızca referanstır, hamle sınırı değildir. Kehribar düğümler yuvarlak, camgöbeği düğümler karedir."
+    "guidePar": "Hedef yalnızca referanstır, hamle sınırı değildir. Kehribar düğümler yuvarlak, camgöbeği düğümler karedir.",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -792,7 +804,8 @@ const messages = {
     "sharedBanner": "لغز مشترك",
     "exitShared": "تقدمي",
     "resetDone": "تمت إعادة ضبط اللوحة",
-    "guidePar": "الهدف للمرجعية فقط وليس حداً للحركات. العقد الكهرمانية دائرية والزرقاء المخضرة مربعة لسهولة التمييز."
+    "guidePar": "الهدف للمرجعية فقط وليس حداً للحركات. العقد الكهرمانية دائرية والزرقاء المخضرة مربعة لسهولة التمييز.",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -853,7 +866,8 @@ const messages = {
     "sharedBanner": "साझा पहेली",
     "exitShared": "मेरी प्रगति",
     "resetDone": "बोर्ड रीसेट किया गया",
-    "guidePar": "लक्ष्य केवल संदर्भ है, चाल की सीमा नहीं। अंबर नोड गोल हैं और टील नोड चौकोर हैं।"
+    "guidePar": "लक्ष्य केवल संदर्भ है, चाल की सीमा नहीं। अंबर नोड गोल हैं और टील नोड चौकोर हैं।",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -914,7 +928,8 @@ const messages = {
     "sharedBanner": "শেয়ার করা ধাঁধা",
     "exitShared": "আমার অগ্রগতি",
     "resetDone": "বোর্ড রিসেট হয়েছে",
-    "guidePar": "লক্ষ্য কেবল রেফারেন্স, চালের সীমা নয়। অ্যাম্বার নোড গোলাকার এবং টিল নোড বর্গাকার।"
+    "guidePar": "লক্ষ্য কেবল রেফারেন্স, চালের সীমা নয়। অ্যাম্বার নোড গোলাকার এবং টিল নোড বর্গাকার।",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -975,7 +990,8 @@ const messages = {
     "sharedBanner": "Teka-teki bersama",
     "exitShared": "Progres saya",
     "resetDone": "Papan direset",
-    "guidePar": "Target hanyalah acuan, bukan batas langkah. Simpul kuning berbentuk bulat dan simpul biru kehijauan berbentuk kotak."
+    "guidePar": "Target hanyalah acuan, bukan batas langkah. Simpul kuning berbentuk bulat dan simpul biru kehijauan berbentuk kotak.",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1036,7 +1052,8 @@ const messages = {
     "sharedBanner": "Câu đố chia sẻ",
     "exitShared": "Tiến độ của tôi",
     "resetDone": "Đã đặt lại bàn chơi",
-    "guidePar": "Mục tiêu chỉ mang tính tham khảo, không giới hạn lượt. Nút hổ phách hình tròn và nút xanh ngọc hình vuông."
+    "guidePar": "Mục tiêu chỉ mang tính tham khảo, không giới hạn lượt. Nút hổ phách hình tròn và nút xanh ngọc hình vuông.",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1097,7 +1114,8 @@ const messages = {
     "sharedBanner": "ปริศนาที่แชร์",
     "exitShared": "ความคืบหน้าของฉัน",
     "resetDone": "รีเซ็ตกระดานแล้ว",
-    "guidePar": "เป้าหมายเป็นเพียงจำนวนอ้างอิง ไม่ใช่ข้อจำกัดจำนวนครั้ง โหนดสีอำพันเป็นทรงกลมและโหนดสีเขียวน้ำทะเลเป็นทรงสี่เหลี่ยม"
+    "guidePar": "เป้าหมายเป็นเพียงจำนวนอ้างอิง ไม่ใช่ข้อจำกัดจำนวนครั้ง โหนดสีอำพันเป็นทรงกลมและโหนดสีเขียวน้ำทะเลเป็นทรงสี่เหลี่ยม",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
